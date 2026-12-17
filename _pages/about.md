@@ -396,7 +396,7 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
     <div>
       <h4><a href="https://easyppo.github.io/">EasyPPO: Stabilizing the Critic Is Key</a></h4>
       <p class="featured-paper-authors"><span class="mentee-first-author">Xuanyi Zhou</span>*, <strong>Qiuyang Mang*</strong>, Huanzhi Mao*, Dacheng Li, Wenhao Chai, Mayank Mishra, Yichuan Wang, Karthik Narasimhan, Alvin Cheung, Joseph E. Gonzalez</p>
-      <p class="featured-paper-meta">Preprint 2026</p>
+      <p class="featured-paper-meta">ICLR 2027</p>
       <p class="featured-paper-desc">A practical recipe for stabilizing PPO through critic learning, combining actor-only overlong filtering, noise-normalized critic regression, and smaller critic mini-batches.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2609.36802">paper</a>
