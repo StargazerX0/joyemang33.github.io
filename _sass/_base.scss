@@ -231,11 +231,18 @@ blockquote {
 
 .navbar {
   box-shadow: none;
-  border-bottom: 1px solid var(--global-divider-color);
   background-color: var(--global-bg-color);
-  opacity: 0.95;
   font-family: 'Source Serif 4', Georgia, serif;
   font-weight: 600;
+  padding-top: 2.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.navbar.navbar-light .navbar-brand.site-name {
+  color: var(--global-text-color);
+  font-size: 2rem;
+  font-weight: 620;
+  letter-spacing: -.01em;
 }
 
 .navbar .dropdown-menu {

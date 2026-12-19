@@ -375,7 +375,7 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
 <div class="about-featured-publications" markdown="1">
 
 <div class="featured-publications-heading">
-  <h3>Selected Publications</h3>
+  <h3>Selected Research</h3>
   <p class="featured-paper-legend"><span>* Equal contribution</span><span class="mentee-first-author">Mentee first author</span></p>
   <a class="featured-scholar-link" href="https://scholar.google.com/citations?user=V2vnJAYAAAAJ" target="_blank" rel="noopener">Full list at Google Scholar &rarr;</a>
 </div>
