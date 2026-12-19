@@ -30,7 +30,7 @@ layout: default
               <div class="profile-flip-face profile-flip-front">
                 {% include figure.html path=profile_image_path class=profile_image_class alt=page.display_name cache_bust=true -%}
                 {%- if page.native_name %}
-                  <div class="native-name">{{ page.native_name }}</div>
+                  <div class="native-name">My name in Chinese: <span class="native-name-zh" lang="zh-Hans">{{ page.native_name }}</span></div>
                 {%- endif %}
                 {%- if page.profile.image_caption %}
                   <div class="caption">

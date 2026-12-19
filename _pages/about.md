@@ -39,10 +39,17 @@ social: true # includes social icons at the bottom of the page
 .profile .native-name {
   margin-top: 0.6rem;
   text-align: center;
-  font-family: "Songti SC", "STSong", SimSun, serif;
+  color: var(--global-text-color-light);
+  font-size: 0.95rem;
+}
+
+.profile .native-name-zh {
+  margin-left: 0.2rem;
+  color: var(--global-text-color);
+  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
   font-size: 1.15rem;
-  font-weight: 450;
-  letter-spacing: 0.15em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
 }
 
 .profile .social {
