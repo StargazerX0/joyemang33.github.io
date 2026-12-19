@@ -323,6 +323,13 @@ social: true # includes social icons at the bottom of the page
   text-decoration: underline;
 }
 
+.featured-paper-links .gh-stars {
+  display: inline-block;
+  margin-left: 0.2rem;
+  font-size: 0.85em;
+  text-decoration: none;
+}
+
 .featured-paper-links a:hover {
   color: var(--global-text-color);
 }
@@ -406,6 +413,22 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
         <a href="https://arxiv.org/abs/2610.29932">paper</a>
         <a href="https://github.com/FrontierCS/FrontierCS-2">code</a>
         <a href="https://frontier-cs.org/">website</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="featured-paper">
+    <a class="featured-paper-visual" href="https://sky-posttrain.github.io/score-centering-async-rl/" aria-label="Score centering in async RL blog">
+      <img src="/assets/img/featured-publications/score-centering-async-rl.svg" alt="Async RL pipeline: samplers, a rollout buffer tagged by policy version, and the trainer">
+    </a>
+    <div>
+      <h4><a href="https://sky-posttrain.github.io/score-centering-async-rl/">Beyond Score Centering: What Else Can We Optimize in Async RL?</a></h4>
+      <p class="featured-paper-authors"><strong>Qiuyang Mang*</strong>, Yichuan Wang*</p>
+      <p class="featured-paper-meta">Blog 2026</p>
+      <p class="featured-paper-desc">What score centering fixes in async RL and what it leaves, plus two further gains: a state-level KL mask in place of token-ratio masks, and random instead of greedy sampling from the rollout buffer.</p>
+      <div class="featured-paper-links">
+        <a href="https://sky-posttrain.github.io/score-centering-async-rl/">blog</a>
+        <a href="https://github.com/yichuan-w/Async-RL-Science">code</a>
       </div>
     </div>
   </article>
@@ -564,3 +587,34 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
 </div>
 
 </div>
+
+<script>
+// Show the GitHub star count next to each paper's code link (cached for 6 hours per visitor).
+(function () {
+  var links = document.querySelectorAll('.featured-paper-links a[href^="https://github.com/"]');
+  var fmt = function (n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); };
+  var cache = {};
+  try { cache = JSON.parse(localStorage.getItem('gh-stars') || '{}'); } catch (e) {}
+  var fresh = Date.now() - (cache._t || 0) < 6 * 3600 * 1000;
+  var save = function () { try { cache._t = cache._t || Date.now(); localStorage.setItem('gh-stars', JSON.stringify(cache)); } catch (e) {} };
+  var show = function (a, n) {
+    if (typeof n !== 'number' || a.querySelector('.gh-stars')) return;
+    var s = document.createElement('span');
+    s.className = 'gh-stars';
+    s.textContent = '\u2605 ' + fmt(n);
+    s.title = n + ' GitHub stars';
+    a.appendChild(s);
+  };
+  if (!fresh) cache = {};
+  links.forEach(function (a) {
+    var m = a.getAttribute('href').match(/^https:\/\/github\.com\/([^\/]+\/[^\/#?]+)/);
+    if (!m) return;
+    var repo = m[1].replace(/\.git$/, '');
+    if (repo in cache) { show(a, cache[repo]); return; }
+    fetch('https://api.github.com/repos/' + repo)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d.stargazers_count === 'number') { cache[repo] = d.stargazers_count; save(); show(a, d.stargazers_count); } })
+      .catch(function () {});
+  });
+})();
+</script>
