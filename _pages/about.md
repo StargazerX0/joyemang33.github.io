@@ -280,7 +280,9 @@ social: true # includes social icons at the bottom of the page
 
 .featured-paper-visual img {
   width: 100%;
-  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #fff;
   display: block;
   border-radius: 4px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.11);
@@ -605,6 +607,21 @@ Before Berkeley, I received my B.E. from [The Chinese University of Hong Kong, S
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2511.02230">paper</a>
         <a href="https://github.com/Hanchenli/vllm-continuum">code</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="featured-paper">
+    <a class="featured-paper-visual" href="https://arxiv.org/abs/2312.11873" aria-label="Internal dictionary matching paper">
+      <img src="/assets/img/featured-publications/idm-bass.webp" alt="Substring grid of a text and the block structure behind the Basic Substring Structure">
+    </a>
+    <div>
+      <h4><a href="https://arxiv.org/abs/2312.11873">Nearly Optimal Internal Dictionary Matching</a></h4>
+      <p class="featured-paper-authors">Jingbang Chen*, Jiangqi Dai*, <strong>Qiuyang Mang*</strong>, Qingyu Shi*, Tingqiang Xu*</p>
+      <p class="featured-paper-meta">ESA 2026</p>
+      <p class="featured-paper-desc">A linear-size data structure, the Basic Substring Structure, that answers all types of internal dictionary matching queries in nearly optimal query and preprocessing time.</p>
+      <div class="featured-paper-links">
+        <a href="https://arxiv.org/abs/2312.11873">paper</a>
       </div>
     </div>
   </article>
