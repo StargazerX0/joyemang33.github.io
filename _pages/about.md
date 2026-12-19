@@ -32,7 +32,7 @@ social: true # includes social icons at the bottom of the page
 
 /* Keep content on the left side, never wrap under the right-aligned profile */
 .post article .clearfix {
-  max-width: calc(100% - 400px); /* Adjust based on your profile width */
+  max-width: calc(100% - 340px); /* Adjust based on your profile width */
   clear: none !important;
 }
 
@@ -56,6 +56,30 @@ social: true # includes social icons at the bottom of the page
   align-items: center;
   gap: 0.45rem;
   font-size: 2.8rem;
+}
+
+/* Every icon in a box of the same height, centered, so glyphs and the image line up */
+.profile .social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1em;
+  line-height: 1;
+}
+
+.profile .social a i {
+  display: block;
+  line-height: 1;
+}
+
+.profile .social a img {
+  display: block !important;
+}
+
+/* Intro text and navbar at the sizes Jiawei Liu's page uses (18px text, 17px nav) */
+.post article .clearfix p,
+.post article .clearfix li {
+  font-size: 1.125rem;
 }
 
 .profile-flip-front .address {
@@ -336,7 +360,7 @@ social: true # includes social icons at the bottom of the page
 
 @media (min-width: 769px) {
   .about-featured-publications {
-    width: calc(100% + 400px);
+    width: calc(100% + 340px);
     max-width: none;
   }
 
@@ -346,7 +370,7 @@ social: true # includes social icons at the bottom of the page
 
   .featured-paper {
     grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
-    gap: 2.25rem;
+    gap: 3.25rem;
     padding: 1rem 0;
   }
 }
@@ -425,7 +449,7 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
       <h4><a href="https://sky-posttrain.github.io/score-centering-async-rl/">Beyond Score Centering: What Else Can We Optimize in Async RL?</a></h4>
       <p class="featured-paper-authors"><strong>Qiuyang Mang*</strong>, Yichuan Wang*</p>
       <p class="featured-paper-meta">Blog 2026</p>
-      <p class="featured-paper-desc">What score centering fixes in async RL and what it leaves, plus two further gains: a state-level KL mask in place of token-ratio masks, and random instead of greedy sampling from the rollout buffer.</p>
+      <p class="featured-paper-desc">What score centering fixes in async RL and what it leaves, plus two further gains: a state-level KL mask and a better buffer strategy.</p>
       <div class="featured-paper-links">
         <a href="https://sky-posttrain.github.io/score-centering-async-rl/">blog</a>
         <a href="https://github.com/yichuan-w/Async-RL-Science">code</a>
