@@ -55,7 +55,8 @@ social: true # includes social icons at the bottom of the page
   justify-content: center;
   align-items: center;
   gap: 0.45rem;
-  font-size: 2.8rem;
+  margin-top: 0.9rem;
+  font-size: 2.3rem;
 }
 
 /* Every icon in a box of the same height, centered, so glyphs and the image line up */
