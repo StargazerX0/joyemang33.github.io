@@ -240,8 +240,9 @@ blockquote {
 
 .navbar.navbar-light .navbar-brand.site-name {
   color: var(--global-text-color);
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: 620;
+  line-height: 1.25;
   letter-spacing: -.01em;
 }
 
@@ -292,7 +293,6 @@ blockquote {
 
   .navbar-nav .nav-item.active>.nav-link {
     background-color: inherit;
-    font-weight: bolder;
     color: var(--global-theme-color);
 
     &:hover {
