@@ -1048,3 +1048,10 @@ nav[data-toggle="toc"] {
     padding-top: 0.5rem;
   }
 }
+
+// Render the whole site at 90%, the size that reads best on desktop (same as browser zoom 90%).
+@media (min-width: 769px) {
+  html {
+    zoom: 0.9;
+  }
+}
