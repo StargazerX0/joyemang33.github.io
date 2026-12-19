@@ -19,7 +19,7 @@ nav_order: 4
       padding: 0;
       margin: 0;
       width: 100%;
-      font-family: 'Merriweather', Georgia, serif;
+      font-family: 'Source Serif 4', Georgia, serif;
     }
 
     .talk-item {

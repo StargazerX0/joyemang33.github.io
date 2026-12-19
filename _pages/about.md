@@ -23,11 +23,11 @@ social: true # includes social icons at the bottom of the page
 ---
 
 <style>
-/* Ensure body text uses Merriweather */
+/* Ensure body text uses Source Serif 4 */
 .post article p,
 .post article li,
 .post article div {
-  font-family: 'Merriweather', Georgia, serif !important;
+  font-family: 'Source Serif 4', Georgia, serif !important;
 }
 
 /* Keep content on the left side, never wrap under the right-aligned profile */

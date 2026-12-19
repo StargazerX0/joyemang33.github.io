@@ -14,7 +14,7 @@ nav_order: 1
   grid-template-columns: 5.5rem minmax(0, 1fr);
   column-gap: 1.5rem;
   row-gap: 2.25rem;
-  font-family: 'Merriweather', Georgia, serif;
+  font-family: 'Source Serif 4', Georgia, serif;
 }
 
 .publications h2.bibliography {

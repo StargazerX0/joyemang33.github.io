@@ -5,16 +5,18 @@
 // Typography
 
 body {
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  font-size: 0.96rem;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
+  font-optical-sizing: auto;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Merriweather', Georgia, serif;
-  font-weight: 700;
-  line-height: 1.28;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -.01em;
 }
 
 p,
@@ -232,7 +234,7 @@ blockquote {
   border-bottom: 1px solid var(--global-divider-color);
   background-color: var(--global-bg-color);
   opacity: 0.95;
-  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Source Serif 4', Georgia, serif;
   font-weight: 600;
 }
 
