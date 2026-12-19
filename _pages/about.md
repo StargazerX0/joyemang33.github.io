@@ -77,8 +77,8 @@ social: true # includes social icons at the bottom of the page
 }
 
 /* Intro text and navbar at the sizes Jiawei Liu's page uses (18px text, 17px nav) */
-.post article .clearfix p,
-.post article .clearfix li {
+.post article .clearfix > p,
+.post article .clearfix > ul > li {
   font-size: 1.125rem;
 }
 
