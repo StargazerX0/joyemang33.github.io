@@ -280,7 +280,7 @@ social: true # includes social icons at the bottom of the page
 
 .featured-paper-visual img {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 2 / 1;
   object-fit: contain;
   background: #fff;
   display: block;
@@ -393,11 +393,11 @@ social: true # includes social icons at the bottom of the page
 
 Hi, I’m a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work closely with [Prof. Joseph Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) on LLM post-training.
 
-I’m particularly interested in scaling **recursive self-improvement (RSI)** across three dimensions: data, post-training algorithms, and test-time compute. I lead [FrontierCS](https://frontier-cs.org/), where we build RSI environments for agents at scale from research papers and algorithmic competitions. I also work on scaling [critic-based RL](https://easyppo.github.io/) and developing [async RL recipes](https://sky-posttrain.github.io/score-centering-async-rl/) for LLMs. I’m a big believer in scaling critics as a better way to spend post-training compute on future workloads with expensive rollouts and high staleness.
+I’m particularly interested in scaling **recursive self-improvement (RSI)** across three dimensions: data, post-training algorithms, and test-time compute. I lead [FrontierCS](https://frontier-cs.org/), where we build RSI environments for agents at scale from research papers and algorithmic competitions. I also develop [async](https://sky-posttrain.github.io/score-centering-async-rl/) and [critic-based](https://easyppo.github.io/) RL recipes for LLMs. I believe scaling critics is a better use of post-training compute on future workloads with expensive rollouts and high staleness.
 
 My earlier research, spanning my undergraduate years and the first year of my PhD, covered software engineering, databases, theoretical computer science, and machine learning systems.
 
-I was a 46th ICPC World Finalist 🎈 and have served as a [problem setter](https://qoj.ac/user/profile/Joyemang) for ICPC regional contests.
+I was a 46th International Collegiate Programming Contest (ICPC) World Finalist 🎈 and have served as a jury and [problem setter](https://qoj.ac/user/profile/Joyemang) for ICPC contests.
 
 <p class="mentee-section"><strong>Mentees:</strong> <span class="mentee-entry"><a href="https://runyuanhe.github.io/" target="_blank">Runyuan He</a></span>, <span class="mentee-entry"><a href="https://kaiyuanliu04.github.io/" target="_blank">Kaiyuan Liu</a></span>, <span class="mentee-entry"><a href="https://dyxg.github.io/" target="_blank">Xuanyi Zhou</a></span></p>
 
