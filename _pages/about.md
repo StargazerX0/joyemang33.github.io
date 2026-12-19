@@ -32,7 +32,7 @@ social: true # includes social icons at the bottom of the page
 
 /* Keep content on the left side, never wrap under the right-aligned profile */
 .post article .clearfix {
-  max-width: calc(100% - 340px); /* Adjust based on your profile width */
+  max-width: calc(100% - 400px); /* Adjust based on your profile width */
   clear: none !important;
 }
 
@@ -345,7 +345,7 @@ social: true # includes social icons at the bottom of the page
   }
 
   .featured-paper {
-    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
     gap: 2.25rem;
     padding: 1rem 0;
   }
