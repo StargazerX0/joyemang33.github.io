@@ -391,7 +391,7 @@ social: true # includes social icons at the bottom of the page
 </style>
 
 
-Hi, I’m a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work closely with [Prof. Joseph Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) on scaling LLM post-training.
+Hi, I’m a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work closely with [Prof. Joseph Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) on LLM post-training.
 
 I’m particularly interested in scaling **recursive self-improvement (RSI)** across three dimensions: data, post-training algorithms, and test-time compute. I lead [FrontierCS](https://frontier-cs.org/), where we build RSI environments for agents at scale from research papers and algorithmic competitions. I also work on scaling [critic-based RL](https://easyppo.github.io/) and developing [async RL recipes](https://sky-posttrain.github.io/score-centering-async-rl/) for LLMs. I’m a big believer in scaling critics as a better way to spend post-training compute on future workloads with expensive rollouts and high staleness.
 
