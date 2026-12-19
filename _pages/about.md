@@ -36,9 +36,13 @@ social: true # includes social icons at the bottom of the page
   clear: none !important;
 }
 
-.post-title .native-name {
+.profile .native-name {
+  margin-top: 0.6rem;
+  text-align: center;
   font-family: "Songti SC", "STSong", SimSun, serif;
+  font-size: 1.15rem;
   font-weight: 450;
+  letter-spacing: 0.15em;
 }
 
 .profile .social {
@@ -223,8 +227,8 @@ social: true # includes social icons at the bottom of the page
 
 .featured-paper {
   display: grid;
-  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr);
+  gap: 1.5rem;
   align-items: start;
   padding: 0.35rem 0;
 }
@@ -318,8 +322,8 @@ social: true # includes social icons at the bottom of the page
   }
 
   .featured-paper {
-    grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-    gap: 1.25rem;
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    gap: 2.25rem;
     padding: 1rem 0;
   }
 }
