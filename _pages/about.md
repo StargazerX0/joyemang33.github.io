@@ -531,6 +531,7 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
       <p class="featured-paper-desc">A plan-level optimizer that decides where to place LLM-powered semantic operators among relational operators, balancing LLM calls against relational cost with a dynamic-programming cost model.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2604.09944">paper</a>
+        <a href="https://github.com/DMoRanSky/Morrila">code</a>
       </div>
     </div>
   </article>
