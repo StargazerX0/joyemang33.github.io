@@ -397,7 +397,7 @@ I’m particularly interested in scaling **recursive self-improvement (RSI)** ac
 
 My earlier research, spanning my undergraduate years and the first year of my PhD, covered software engineering, databases, theoretical computer science, and machine learning systems.
 
-Before Berkeley, I received my B.E. from [The Chinese University of Hong Kong, Shenzhen](https://www.cuhk.edu.cn/), advised by [Prof. Pinjia He](https://pinjiahe.github.io/), and spent an unforgettable year as a research assistant at the [National University of Singapore](https://nus-test.github.io/) with [Prof. Manuel Rigger](https://www.manuelrigger.at/). I was a 46th ICPC World Finalist 🎈 and have served as a [problem setter](https://qoj.ac/user/profile/Joyemang) for ICPC regional contests.
+I was a 46th ICPC World Finalist 🎈 and have served as a [problem setter](https://qoj.ac/user/profile/Joyemang) for ICPC regional contests.
 
 <p class="mentee-section"><strong>Mentees:</strong> <span class="mentee-entry"><a href="https://runyuanhe.github.io/" target="_blank">Runyuan He</a></span>, <span class="mentee-entry"><a href="https://kaiyuanliu04.github.io/" target="_blank">Kaiyuan Liu</a></span>, <span class="mentee-entry"><a href="https://dyxg.github.io/" target="_blank">Xuanyi Zhou</a></span></p>
 
