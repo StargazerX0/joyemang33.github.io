@@ -336,7 +336,7 @@ social: true # includes social icons at the bottom of the page
 
 @media (min-width: 769px) {
   .about-featured-publications {
-    width: calc(100% + 340px);
+    width: calc(100% + 400px);
     max-width: none;
   }
 
