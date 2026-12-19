@@ -214,6 +214,18 @@ social: true # includes social icons at the bottom of the page
   margin: 0;
 }
 
+.about-featured-publications a.featured-scholar-link {
+  margin-left: auto;
+  color: var(--global-theme-color);
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.about-featured-publications a.featured-scholar-link:hover {
+  text-decoration: underline;
+}
+
 .featured-paper-legend {
   display: flex;
   flex-wrap: wrap;
@@ -365,6 +377,7 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
 <div class="featured-publications-heading">
   <h3>Selected Publications</h3>
   <p class="featured-paper-legend"><span>* Equal contribution</span><span class="mentee-first-author">Mentee first author</span></p>
+  <a class="featured-scholar-link" href="https://scholar.google.com/citations?user=V2vnJAYAAAAJ" target="_blank" rel="noopener">Full list at Google Scholar &rarr;</a>
 </div>
 
 <div class="featured-paper-list">
@@ -483,6 +496,21 @@ Prior to joining Berkeley, I received my B.E. from [The Chinese University of Ho
         <a href="https://github.com/FrontierCS/Frontier-CS">code</a>
         <a href="/assets/pdf/frontiercs-presentation.pdf">slides</a>
         <a href="https://frontier-cs.org">website</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="featured-paper">
+    <a class="featured-paper-visual" href="https://arxiv.org/abs/2604.09944" aria-label="PLOP paper">
+      <img src="/assets/img/featured-publications/plop-fig1.webp" alt="Push-down, pull-up, and PLOP query plans for a semantic SQL query">
+    </a>
+    <div>
+      <h4><a href="https://arxiv.org/abs/2604.09944">PLOP: Cost-Based Placement of Semantic Operators in Hybrid Query Plans</a></h4>
+      <p class="featured-paper-authors"><strong>Qiuyang Mang*</strong>, Yufan Xiang*, Hangrui Zhou, Runyuan He, Jiaxiang Yu, Hanchen Li, Aditya Parameswaran, Alvin Cheung</p>
+      <p class="featured-paper-meta">SIGMOD 2027</p>
+      <p class="featured-paper-desc">A plan-level optimizer that decides where to place LLM-powered semantic operators among relational operators, balancing LLM calls against relational cost with a dynamic-programming cost model.</p>
+      <div class="featured-paper-links">
+        <a href="https://arxiv.org/abs/2604.09944">paper</a>
       </div>
     </div>
   </article>
