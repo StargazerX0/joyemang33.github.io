@@ -46,10 +46,10 @@ social: true # includes social icons at the bottom of the page
 .profile .native-name-zh {
   margin-left: 0.2rem;
   color: var(--global-text-color);
-  font-family: "Noto Serif SC", "Songti SC", "STSong", serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
 }
 
 .profile .social {
