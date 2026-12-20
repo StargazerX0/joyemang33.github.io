@@ -248,6 +248,18 @@ social: true # includes social icons at the bottom of the page
   text-decoration: underline;
 }
 
+.about-featured-publications a.featured-award-link {
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: #c0266d;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.about-featured-publications a.featured-award-link:hover {
+  text-decoration: underline;
+}
+
 .featured-paper-legend {
   display: flex;
   flex-wrap: wrap;
@@ -535,7 +547,7 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
               }, 10);
             "
         >48 more authors</span>, Joseph E. Gonzalez, Jingbo Shang, Alvin Cheung</p>
-      <p class="featured-paper-meta">ICML 2026<a href="https://www.laude.org/updates/slingshots-three" style="display: inline-block; margin-left: 0.35rem; color: #c0266d; white-space: nowrap;">Laude Institute Slingshot Award // THREE ↗</a></p>
+      <p class="featured-paper-meta">ICML 2026<a class="featured-award-link" href="https://www.laude.org/updates/slingshots-three" target="_blank" rel="noopener">Laude Institute Slingshot Award // THREE &rarr;</a></p>
       <p class="featured-paper-desc">A benchmark of unsolved, open-ended, verifiable computer science challenges that can evolve with increasingly capable agents.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2512.15699">paper</a>
