@@ -451,7 +451,7 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
         <a href="https://arxiv.org/abs/2610.29932">paper</a>
         <a href="https://github.com/FrontierCS/FrontierCS-2">code</a>
         <a href="https://frontier-cs.org/">website</a>
-        <span style="color: var(--global-text-color-light);">invited talk @ NVIDIA Kaggle Arena</span>
+        <span style="color: var(--global-text-color-light);">invited talk @ NVIDIA Nemotron / Kaggle Arena</span>
       </div>
     </div>
   </article>
