@@ -394,7 +394,7 @@ social: true # includes social icons at the bottom of the page
 
 Hi, I’m a CS PhD candidate in the [Sky Computing Lab](https://sky.cs.berkeley.edu/) at UC Berkeley, advised by [Prof. Alvin Cheung](https://people.eecs.berkeley.edu/~akcheung/). I also work closely with [Prof. Joseph E. Gonzalez](https://people.eecs.berkeley.edu/~jegonzal/) on LLM post-training.
 
-I’m particularly interested in scaling **recursive self-improvement (RSI)** across three dimensions: *data*, *post-training algorithms*, and *test-time compute*. I lead [FrontierCS](https://frontier-cs.org/) (recipient of the Laude Institute Slingshot Award // THREE), where we build RSI environments for agents at scale from research papers and algorithmic competitions. I also develop [async](https://sky-posttrain.github.io/score-centering-async-rl/) and [critic-based](https://easyppo.github.io/) RL recipes for LLMs. I believe scaling critics is a better use of post-training compute on future workloads with expensive rollouts and high staleness.
+I’m particularly interested in scaling **recursive self-improvement (RSI)** across three dimensions: *data*, *post-training algorithms*, and *test-time compute*. I lead [FrontierCS](https://frontier-cs.org/), where we build RSI environments for agents at scale from research papers and algorithmic competitions. I also develop [async](https://sky-posttrain.github.io/score-centering-async-rl/) and [critic-based](https://easyppo.github.io/) RL recipes for LLMs. I believe scaling critics is a better use of post-training compute on future workloads with expensive rollouts and high staleness.
 
 During my undergraduate years at CUHK-Shenzhen and NUS, I worked with [Prof. Pinjia He](https://pinjiahe.github.io/) and [Prof. Manuel Rigger](https://www.manuelrigger.at/). My research during this time and the first year of my PhD spanned programming language & software engineering, databases, theoretical computer science, and machine learning systems.
 
@@ -535,7 +535,7 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
               }, 10);
             "
         >48 more authors</span>, Joseph E. Gonzalez, Jingbo Shang, Alvin Cheung</p>
-      <p class="featured-paper-meta">ICML 2026</p>
+      <p class="featured-paper-meta">ICML 2026<span style="display: inline-block; margin-left: 0.35rem; color: #c0266d; white-space: nowrap;">Laude Institute Slingshot Award // THREE</span></p>
       <p class="featured-paper-desc">A benchmark of unsolved, open-ended, verifiable computer science challenges that can evolve with increasingly capable agents.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2512.15699">paper</a>
