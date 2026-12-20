@@ -535,7 +535,7 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
               }, 10);
             "
         >48 more authors</span>, Joseph E. Gonzalez, Jingbo Shang, Alvin Cheung</p>
-      <p class="featured-paper-meta">ICML 2026<span style="display: inline-block; margin-left: 0.35rem; color: #c0266d; white-space: nowrap;">Laude Institute Slingshot Award // THREE</span></p>
+      <p class="featured-paper-meta">ICML 2026<a href="https://www.laude.org/updates/slingshots-three" style="display: inline-block; margin-left: 0.35rem; color: #c0266d; white-space: nowrap;">Laude Institute Slingshot Award // THREE</a></p>
       <p class="featured-paper-desc">A benchmark of unsolved, open-ended, verifiable computer science challenges that can evolve with increasingly capable agents.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2512.15699">paper</a>
