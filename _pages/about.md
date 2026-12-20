@@ -37,7 +37,7 @@ social: true # includes social icons at the bottom of the page
 }
 
 .profile .native-name {
-  margin-top: 0.6rem;
+  margin-top: 0.9rem;
   text-align: center;
   color: var(--global-text-color);
 }
