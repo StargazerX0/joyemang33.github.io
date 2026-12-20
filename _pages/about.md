@@ -445,13 +445,12 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
               }, 10);
             "
         >50 more authors</span>, Ion Stoica, Joseph E. Gonzalez, Alvin Cheung</p>
-      <p class="featured-paper-meta">Preprint 2026</p>
+      <p class="featured-paper-meta">Preprint 2026<span style="display: inline-block; margin-left: 0.35rem; color: #c0266d; white-space: nowrap;">Invited Talk @ NVIDIA Nemotron / Kaggle / Arena</span></p>
       <p class="featured-paper-desc">A benchmark that places agents inside real research repositories, asking them to rebuild deleted paper contributions and beat the original code on hidden workloads.</p>
       <div class="featured-paper-links">
         <a href="https://arxiv.org/abs/2610.29932">paper</a>
         <a href="https://github.com/FrontierCS/FrontierCS-2">code</a>
         <a href="https://frontier-cs.org/">website</a>
-        <span style="color: #c0266d;">invited talk @ NVIDIA Nemotron / Kaggle / Arena</span>
       </div>
     </div>
   </article>
