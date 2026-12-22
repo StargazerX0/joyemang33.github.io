@@ -430,7 +430,7 @@ $$
   </figcaption>
 </figure>
 
-## Final Recipe
+## Algorithm
 
 <div class="lang-en" markdown="1">
 At each step, our scheduler builds a training batch in four steps:
