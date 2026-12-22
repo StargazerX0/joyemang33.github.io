@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Fairness, Fairness and More Fairness in Async RL"
-date: 2026-12-23
+date: 2026-12-22
 author: "Qiuyang Mang*, Kunjun Li*"
 affiliations: "UC Berkeley · * Equal contribution"
 description: In asynchronous RL for LLM post-training, buffer scheduling often matters as much as the off-policy loss—shaping the effective trajectory distribution, staleness, and optimization bias. We show why fairness both between workloads and within workloads is essential.
