@@ -436,9 +436,9 @@ $$
 At each step, our scheduler builds a training batch in four steps:
 
 1. **Staleness eviction.** Drop trajectories whose staleness exceeds the threshold $$k$$.
-2. **Between-workload quotas.** Allocate each workload $$j$$ its target share $$p_j$$ of the batch, allowing bounded slack within $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ before waiting for slower workloads.
-3. **Within-workload clustering.** Cluster recent arrivals in each workload into $$K$$ groups via $$K$$-means on two online-standardized features—**signed advantage** and **log generation time**—and split the workload's quota across clusters in proportion to recent arrivals.
-4. **Within-cluster Soft LIFO.** Inside each cluster $$c$$ (quota $$b_c$$), rank waiting trajectories from freshest to stalest ($$r = 0, 1, \dots$$) and sample without replacement with weight $$w(r) = 2^{-r / h_c}$$, where $$h_c = \max(b_c, 1).$$
+2. **Between-workload quotas.** Allocate each workload $$j$$ its target share $$p_j$$, with bounded slack $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ before waiting for slower workloads.
+3. **Within-workload clustering.** Run $$K$$-means on standardized **signed advantage** and **log generation time**, and split each workload's quota by cluster arrival share.
+4. **Within-cluster Soft LIFO.** Rank cluster $$c$$'s waiting trajectories by freshness $$(r = 0, 1, \dots)$$ and draw without replacement with weight $$w(r) = 2^{-r / h_c}$$, $$h_c = \max(b_c, 1).$$
 {: .recipe-list}
 </div>
 
@@ -446,9 +446,9 @@ At each step, our scheduler builds a training batch in four steps:
 每一步训练时，scheduler 按以下四步从 buffer 中选出一个 batch：
 
 1. **过期淘汰。** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
-2. **跨 Workload 配额。** 按各 workload 的目标比例 $$p_j$$ 分配 batch slots，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则短暂等待慢任务。
-3. **Workload 内双特征聚类。** 在每个 workload 内，用在线标准化的**带符号 advantage** 与**对数生成时间**两个特征做 $$K$$-means 聚类，并按各簇的近期到达占比分配配额。
-4. **簇内 Soft LIFO。** 在每个簇 $$c$$（配额 $$b_c$$）内，按新鲜度从高到低排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
+2. **跨 Workload 配额。** 按目标比例 $$p_j$$ 分配配额，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则等待慢任务。
+3. **Workload 内双特征聚类。** 用标准化的**带符号 advantage** 与**对数生成时间**做 $$K$$-means 聚类，按各簇近期到达占比分配配额。
+4. **簇内 Soft LIFO。** 在簇 $$c$$（配额 $$b_c$$）内按新鲜度排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
 {: .recipe-list}
 </div>
 
