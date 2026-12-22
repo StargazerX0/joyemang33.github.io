@@ -90,7 +90,10 @@ toc:
     line-height: inherit !important;
   }
   #markdown-content ol.recipe-list li {
-    margin: 0 !important;
+    margin-bottom: 0.85rem !important;
+  }
+  #markdown-content ol.recipe-list li:last-child {
+    margin-bottom: 0 !important;
   }
   .wip-callout p:last-child,
   #markdown-content blockquote p:last-child {
