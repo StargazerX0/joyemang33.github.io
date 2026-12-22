@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 210" width="740" height="210" role="img" aria-label="Async RL rollout scheduling">
+  <defs>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#222222"/>
+    </marker>
+    <marker id="arrow-magenta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#B8005F"/>
+    </marker>
+  </defs>
+  <rect width="740" height="210" rx="8" fill="#FFFFFF"/>
+
+  <style>
+    .title { font-family: Georgia, "Times New Roman", serif; font-size: 16px; font-weight: 700; fill: #1A1A1A; }
+    .label { font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; fill: #222222; }
+    .italic { font-family: Georgia, "Times New Roman", serif; font-size: 13.5px; font-style: italic; fill: #222222; }
+    .accent { font-family: Georgia, "Times New Roman", serif; font-size: 14.5px; font-weight: 700; fill: #B8005F; }
+  </style>
+
+  <!-- Curved top feedback arrow: Updated weights -->
+  <path d="M 642 56 Q 370 12 106 54" fill="none" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-dark)"/>
+  <text x="370" y="25" text-anchor="middle" class="italic">Updated weights</text>
+
+  <!-- Samplers box -->
+  <rect x="26" y="56" width="138" height="98" rx="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.35"/>
+  <text x="95" y="81" text-anchor="middle" class="title">Samplers</text>
+  <g fill="#FFFFFF" stroke="#222222" stroke-width="1.25">
+    <circle cx="62" cy="105" r="9.5"/>
+    <circle cx="95" cy="105" r="9.5"/>
+    <circle cx="128" cy="105" r="9.5"/>
+    <circle cx="62" cy="133" r="9.5"/>
+    <circle cx="95" cy="133" r="9.5"/>
+    <circle cx="128" cy="133" r="9.5"/>
+  </g>
+
+  <!-- Arrow: Finished rollouts -->
+  <line x1="164" y1="108" x2="270" y2="108" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-dark)"/>
+  <text x="217" y="99" text-anchor="middle" class="label">Finished rollouts</text>
+
+  <!-- Rollout buffer box -->
+  <rect x="274" y="56" width="198" height="98" rx="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.35"/>
+  <text x="373" y="81" text-anchor="middle" class="title">Rollout buffer</text>
+  <!-- 6 rollout slots -->
+  <rect x="287" y="98" width="22" height="28" rx="2" fill="#FFFFFF" stroke="#222222" stroke-width="1.2" stroke-dasharray="3.5,2.5"/>
+  <rect x="317" y="98" width="22" height="28" rx="2" fill="#FFFFFF" stroke="#222222" stroke-width="1.25"/>
+  <rect x="347" y="98" width="22" height="28" rx="2" fill="#B8005F" stroke="#B8005F" stroke-width="1.25"/>
+  <rect x="377" y="98" width="22" height="28" rx="2" fill="#FFFFFF" stroke="#222222" stroke-width="1.25"/>
+  <rect x="407" y="98" width="22" height="28" rx="2" fill="#B8005F" stroke="#B8005F" stroke-width="1.25"/>
+  <rect x="437" y="98" width="22" height="28" rx="2" fill="#FFFFFF" stroke="#222222" stroke-width="1.25"/>
+
+  <!-- Drop stale rollouts -->
+  <line x1="298" y1="128" x2="298" y2="180" stroke="#222222" stroke-width="1.25" stroke-dasharray="3.5,2.5" marker-end="url(#arrow-dark)"/>
+  <text x="310" y="186" class="italic">Drop stale rollouts</text>
+
+  <!-- Magenta arrow: Scheduling -->
+  <line x1="472" y1="108" x2="578" y2="108" stroke="#B8005F" stroke-width="2.1" marker-end="url(#arrow-magenta)"/>
+  <text x="525" y="98" text-anchor="middle" class="accent">Scheduling</text>
+
+  <!-- Trainer box -->
+  <rect x="582" y="56" width="130" height="98" rx="9" fill="#FFFFFF" stroke="#222222" stroke-width="1.35"/>
+  <text x="647" y="81" text-anchor="middle" class="title">Trainer</text>
+  <rect x="617" y="98" width="24" height="28" rx="2" fill="#B8005F" stroke="#B8005F" stroke-width="1.25"/>
+  <rect x="653" y="98" width="24" height="28" rx="2" fill="#B8005F" stroke="#B8005F" stroke-width="1.25"/>
+</svg>
