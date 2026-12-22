@@ -90,7 +90,7 @@ toc:
     line-height: inherit !important;
   }
   #markdown-content ol.recipe-list li {
-    margin-bottom: 0.55rem;
+    margin: 0 !important;
   }
   .wip-callout p:last-child,
   #markdown-content blockquote p:last-child {
@@ -438,7 +438,7 @@ At each step, our scheduler builds a training batch in four steps:
 1. **Staleness eviction.** Drop trajectories whose staleness exceeds the threshold $$k$$.
 2. **Between-workload quotas.** Allocate each workload $$j$$ its target share $$p_j$$ of the batch, allowing bounded slack within $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ before waiting for slower workloads.
 3. **Within-workload clustering.** Cluster recent arrivals in each workload into $$K$$ groups via $$K$$-means on two online-standardized features—**signed advantage** and **log generation time**—and split the workload's quota across clusters in proportion to recent arrivals.
-4. **Within-cluster Soft LIFO.** Inside each cluster $$c$$ (quota $$b_c$$), rank waiting trajectories from freshest ($$r = 0$$) to stalest and sample without replacement with weight $$w(r) = 2^{-r / h_c}$$, where $$h_c = \max(b_c, 1)$$.
+4. **Within-cluster Soft LIFO.** Inside each cluster $$c$$ (quota $$b_c$$), rank waiting trajectories from freshest to stalest ($$r = 0, 1, \dots$$) and sample without replacement with weight $$w(r) = 2^{-r / h_c}$$, where $$h_c = \max(b_c, 1).$$
 {: .recipe-list}
 </div>
 
