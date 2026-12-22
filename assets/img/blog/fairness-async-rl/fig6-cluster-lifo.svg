@@ -20,7 +20,7 @@
   <line x1="72" y1="226" x2="72" y2="48" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-ax)"/>
   <line x1="72" y1="226" x2="316" y2="226" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-ax)"/>
   <text x="48" y="138" text-anchor="middle" class="axis" transform="rotate(-90 48 138)">Token count</text>
-  <text x="194" y="251" text-anchor="middle" class="axis">Generation staleness</text>
+  <text x="194" y="251" text-anchor="middle" class="axis">Generation time</text>
 
   <!-- Left panel black dots (3 clusters) -->
   <g fill="#1A1A1A">
@@ -61,7 +61,7 @@
   <line x1="430" y1="226" x2="430" y2="48" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-ax)"/>
   <line x1="430" y1="226" x2="674" y2="226" stroke="#222222" stroke-width="1.35" marker-end="url(#arrow-ax)"/>
   <text x="406" y="138" text-anchor="middle" class="axis" transform="rotate(-90 406 138)">Token count</text>
-  <text x="552" y="251" text-anchor="middle" class="axis">Generation staleness</text>
+  <text x="552" y="251" text-anchor="middle" class="axis">Generation time</text>
 
   <!-- Pink cluster ellipses (shifted +358 in x) -->
   <g fill="#FCE8F1" fill-opacity="0.72" stroke="#B8005F" stroke-width="1.35">
