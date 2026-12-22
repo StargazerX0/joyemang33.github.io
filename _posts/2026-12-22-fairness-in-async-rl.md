@@ -74,11 +74,15 @@ toc:
     color: var(--global-text-color-light, #666);
   }
   .wip-callout {
-    padding: 0.9rem 1.1rem;
-    border-left: 3.5px solid #B8005F;
-    background: rgba(184, 0, 95, 0.05);
-    border-radius: 0 8px 8px 0;
+    padding: 0.85rem 1.2rem;
+    border-left: 3px solid var(--global-theme-color, #2c4a70);
+    background: var(--global-card-bg-color, rgba(127, 127, 127, 0.04));
+    border-radius: 0 6px 6px 0;
     margin: 1rem 0 2rem;
+  }
+  #markdown-content blockquote {
+    padding: 0.2rem 0 0.2rem 1.25rem !important;
+    margin-left: 0;
   }
 </style>
 
@@ -133,7 +137,7 @@ Sampling and training run as two asynchronous loops. By the time a trajectory fi
 采样和训练是两个异步运行的 loop。一条 trajectory 刚生成完，trainer 可能就已经更新了好几步。我们把这条 trajectory 采样时的 policy 版本和当前 trainer policy 版本之间相差的更新步数称为它的 **staleness**。在它进入 buffer 之后，trainer 每更新一步，它的 staleness 就会再增加 1。此外，为了避免训练数据过于 off-policy，buffer 通常还会有一个 eviction 机制，淘汰 staleness 超过阈值 $$k$$ 的 trajectories。
 </div>
 
-### Optimization Objective
+## Optimization Objective
 
 <div class="lang-en" markdown="1">
 Now consider a **mix-run** setting where we want to combine prompts from multiple workloads—such as math and coding—in a specified ratio within a single training run. Denoting the target mixed prompt distribution by $$\mathcal{D}$$, our optimization objective is:
@@ -146,8 +150,8 @@ Now consider a **mix-run** setting where we want to combine prompts from multipl
 $$
 \max_{\theta}\; J(\theta)
 = \mathbb{E}_{x \sim \mathcal{D}}
-\left[ \mathbb{E}_{\tau \sim \pi_{\theta}(\cdot \mid x)}
-\left[ R(x,\tau) \right] \right]
+\Big[\, \mathbb{E}_{\tau \sim \pi_{\theta}(\cdot \mid x)}
+\big[\, R(x,\tau) \,\big] \,\Big]
 $$
 
 <div class="lang-en" markdown="1">
@@ -186,8 +190,9 @@ Returning to our optimization objective: if each prompt produces one trajectory 
 
 $$
 Q^{\mathrm{FIFO}}(x,\tau)
-= \underbrace{\mathcal{D}^{\mathrm{FIFO}}(x)}_{=\,\mathcal{D}(x)}
-\,\underbrace{\sum_v w_v^{\mathrm{FIFO}}(x)\,\mu_v(\tau \mid x)}_{\text{mixture of sampler policies}}
+= \underbrace{\mathcal{D}^{\mathrm{FIFO}}(x)\vphantom{\sum_v}}_{=\,\mathcal{D}(x)}
+\;\cdot\;
+\underbrace{\sum_v w_v^{\mathrm{FIFO}}(x)\,\mu_v(\tau \mid x)}_{\text{mixture of sampler policies}}
 $$
 
 <div class="lang-en" markdown="1">
@@ -203,7 +208,7 @@ Under these assumptions, FIFO preserves the target proportions across workloads,
 </div>
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg?v=2" alt="SWE starts with an older policy. Math starts later but finishes its rollout first. Both wait in the buffer. FIFO trains SWE first, then Math.">
+  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg?v=3" alt="SWE starts with an older policy. Math starts later but finishes its rollout first. Both wait in the buffer. FIFO trains SWE first, then Math.">
   <figcaption>
     <span class="lang-en"><strong>Figure 2.</strong> Under FIFO (ordered by policy version), SWE starts with an older policy while Math starts later and finishes its rollout first; yet Math sits waiting in the buffer while FIFO trains SWE first, then Math—accumulating extra staleness.</span>
     <span class="lang-zh"><strong>图 2.</strong> 在按 policy 版本排序的 FIFO 下，SWE 以较早版本的 policy 启动，Math 启动更晚却更早完成 rollout；但 FIFO 会先训练 SWE 再训练 Math，导致 Math 在 buffer 中白白等待并积累额外 staleness。</span>
@@ -226,8 +231,9 @@ Suppose for now that given a prompt and policy version, every trajectory is equa
 
 $$
 Q^{\mathrm{LIFO}}(x,\tau)
-= \underbrace{\mathcal{D}^{\mathrm{LIFO}}(x)}_{\text{workload bias}}
-\,\sum_v w_v^{\mathrm{LIFO}}(x)\,\mu_v(\tau \mid x)
+= \underbrace{\mathcal{D}^{\mathrm{LIFO}}(x)\vphantom{\sum_v}}_{\text{workload bias}}
+\;\cdot\;
+\sum_v w_v^{\mathrm{LIFO}}(x)\,\mu_v(\tau \mid x)
 $$
 
 <div class="lang-en" markdown="1">
@@ -320,7 +326,7 @@ $$
 $$
 
 <div class="lang-en" markdown="1">
-For example, on the exact same Math problem, short trajectories may have already returned while long trajectories are still being generated. **As a result, LIFO systematically favors short trajectories while making long ones much harder to select.** In AsyncRL, this has a very concrete consequence: it becomes difficult to effectively penalize runaway overthinking (what we colloquially call *"thunderous overthinking"* / "雷霆大思考").
+For example, on the exact same Math problem, short trajectories may have already returned while long trajectories are still being generated. **As a result, LIFO systematically favors short trajectories while making long ones much harder to select.** In AsyncRL, this has a very concrete consequence: it becomes difficult to effectively penalize runaway overthinking.
 </div>
 
 <div class="lang-zh" markdown="1">
@@ -328,7 +334,7 @@ For example, on the exact same Math problem, short trajectories may have already
 </div>
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig5-within-workload-bias.svg?v=2" alt="Timeline showing short vs long trajectories from the same prompt and policy: the short rollout finishes and sits in the buffer before batch selection, while the long rollout is still generating.">
+  <img src="/assets/img/blog/fairness-async-rl/fig5-within-workload-bias.svg?v=3" alt="Timeline showing short vs long trajectories from the same prompt and policy: the short rollout finishes and sits in the buffer before batch selection, while the long rollout is still generating.">
   <figcaption>
     <span class="lang-en"><strong>Figure 5.</strong> Even for the same prompt and policy version, short trajectories enter the buffer before batch selection while long trajectories are still generating—creating an inherent length bias under LIFO.</span>
     <span class="lang-zh"><strong>图 5.</strong> 即使来自同一个 prompt 和同一版 policy，短 trajectory 在 batch 选取前就已入队，长 trajectory 仍在生成中，导致 LIFO 天然偏向短样本。</span>
@@ -348,8 +354,9 @@ Interestingly, while we have been talking about how to reduce staleness, part of
 </div>
 
 $$
-a = \underbrace{a_{\mathrm{generation}}}_{\text{before entering the buffer}}
-  + \underbrace{a_{\mathrm{waiting}}}_{\text{in the buffer}}
+a = \underbrace{a_{\mathrm{generation}}}_{\substack{\text{before entering} \\ \text{the buffer}}}
+  \;+\;
+  \underbrace{a_{\mathrm{waiting}}\vphantom{a_{\mathrm{generation}}}}_{\substack{\text{waiting} \\ \text{in the buffer}}}
 $$
 
 <div class="lang-en" markdown="1">
@@ -367,18 +374,19 @@ Returning to our mixture equation, we want to assign larger weight to newer poli
 $$
 Q^{\mathcal{S}}(\tau \mid x)
 = \sum_v
-\underbrace{w_v^{\mathcal{S}}(x)}_{\text{favor newer versions}}
+\underbrace{w_v^{\mathcal{S}}(x)\vphantom{\mu_v^{\mathcal{S}}}}_{\substack{\text{favor newer} \\ \text{versions}}}
+\;\cdot\;
 \underbrace{\mu_v^{\mathcal{S}}(\tau \mid x)}_{\approx\,\mu_v(\tau \mid x)}
 $$
 
 <div class="lang-en" markdown="1">
 Here, $$\mathcal{S}$$ denotes the scheduling strategy. Given prompt $$x$$, $$Q^{\mathcal{S}}$$ is the trajectory distribution actually seen by the trainer, and $$w_v^{\mathcal{S}}(x)$$ is the share of policy version $$v$$ among trained samples. Fixing policy version $$v$$, $$\mu_v^{\mathcal{S}}$$ is that version's effective trajectory distribution after scheduling.
 
-Can we reuse the exact same idea from above? Within a single workload, we can partition trajectories into buckets by generation staleness, **enforce fairness across buckets, and apply LIFO inside each bucket.** Even for trajectories with long generation times, we can still pick the freshest ones among them without forcing them to compete directly against short trajectories.
+Can we reuse the exact same idea from above? Within a single workload, since generation staleness itself is not directly observable, we can partition trajectories into buckets by **generation time**, **enforce fairness across buckets, and apply LIFO inside each bucket.** Even for trajectories with long generation times, we can still pick the freshest ones among them without forcing them to compete directly against short trajectories.
 
-Concretely, we partition a workload's trajectories into $$K$$ clusters based on generation staleness. Ideally, if all trajectories in the same cluster share the same generation staleness, then applying LIFO within a cluster is equivalent to prioritizing trajectories with the smallest waiting staleness.
+Concretely, we partition a workload's trajectories into $$K$$ clusters based on generation time. Ideally, if all trajectories in the same cluster have similar generation time (and thus similar generation staleness), then applying LIFO within a cluster is equivalent to prioritizing trajectories with the smallest waiting staleness.
 
-In practice, however, generation staleness is noisy—for instance, verifier queuing can land a very short trajectory in the same bucket as a very long chain-of-thought trajectory. Therefore, when clustering, we can also incorporate other intrinsic features of each trajectory, such as generated token count, number of tool calls, or advantage.
+In practice, however, generation time is noisy—for instance, verifier queuing can land a very short trajectory in the same bucket as a very long chain-of-thought trajectory. Therefore, when clustering, we can also incorporate other intrinsic features of each trajectory, such as generated token count, number of tool calls, or advantage.
 
 Suppose a workload is allocated $$b$$ batch slots. We assign quotas to clusters in proportion to their sample counts in the current buffer (rounding so the total remains $$b$$), select the freshest samples inside each cluster via LIFO, and take their union as the workload's batch $$B$$:
 </div>
@@ -386,27 +394,27 @@ Suppose a workload is allocated $$b$$ batch slots. We assign quotas to clusters 
 <div class="lang-zh" markdown="1">
 这里，$$\mathcal{S}$$ 是 scheduling strategy。给定 prompt $$x$$，$$Q^{\mathcal{S}}$$ 是 trainer 实际看到的 trajectory 分布，$$w_v^{\mathcal{S}}$$ 是各个 policy version 在训练样本中的占比。再固定 policy version $$v$$，带上标 $$\mathcal{S}$$ 的 $$\mu_v^{\mathcal{S}}$$ 就是这一版本经过调度后的 trajectory 分布。
 
-那我们能不能沿用上面的做法？在同一个 workload 内，按 generation staleness 把 trajectories 分成几个 buckets，**在不同 bucket 之间保证 fairness，在每个 bucket 内部使用 LIFO。** 对于那些生成时间很长的 trajectories，我们同样可以从中挑出最新的，而不用让它们和短的 trajectories 直接竞争。
+那我们能不能沿用上面的做法？在同一个 workload 内，由于 generation staleness 本身不可得知，我们可以按 **generation time** 把 trajectories 分成几个 buckets，**在不同 bucket 之间保证 fairness，在每个 bucket 内部使用 LIFO。** 对于那些生成时间很长的 trajectories，我们同样可以从中挑出最新的，而不用让它们和短的 trajectories 直接竞争。
 
-具体来说，我们把同一个 workload 的 trajectories 按 generation staleness 分成 $$K$$ 类。理想情况下，如果同一类里的 trajectories 具有完全相同的 generation staleness，那么类内用 LIFO 就等价于优先选取 waiting staleness 最小的 trajectories。
+具体来说，我们把同一个 workload 的 trajectories 按 generation time 分成 $$K$$ 类。理想情况下，如果同一类里的 trajectories 具有相近的 generation time（从而对应相近的 generation staleness），那么类内用 LIFO 就等价于优先选取 waiting staleness 最小的 trajectories。
 
-不过，generation staleness 里也有 noise。比如 verifier 排队久一点，一条很短的 trajectory 也可能和一条 cot 很长的 trajectory 被分到同一类。所以在聚类时，我们还可以把生成的 token 数、tool call 次数，advantage 等反映 trajectory 本身其它的特征也考虑进来。
+不过，generation time 里也有 noise。比如 verifier 排队久一点，一条很短的 trajectory 也可能和一条 cot 很长的 trajectory 被分到同一类。所以在聚类时，我们还可以把生成的 token 数、tool call 次数，advantage 等反映 trajectory 本身其它的特征也考虑进来。
 
 假设这个 workload 分到了 $$b$$ 个 batch slots。我们按各个 cluster 在当前 buffer 中的样本占比分配配额，取整后总数仍为 $$b$$。每个 cluster 内用 LIFO 选出最新的样本，合起来就是这个 workload 的 batch $$B$$：
 </div>
 
 $$
-\underbrace{b_c}_{\text{quota for cluster } c}
+\underbrace{b_c}_{\substack{\text{quota for} \\ \text{cluster } c}}
 \approx b\,\frac{|C_c|}{\sum_{i=1}^{K} |C_i|},
 \qquad
-B = \bigcup_{c=1}^{K} \operatorname{LIFO}\!\left(\underbrace{C_c}_{\text{cluster } c},\, b_c\right).
+B = \bigcup_{c=1}^{K} \operatorname{LIFO}\bigl(\,\underbrace{C_c}_{\text{cluster } c},\, b_c\,\bigr).
 $$
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig6-cluster-lifo.svg" alt="Two scatter plots of Token count vs Generation staleness showing a single workload partitioned into 3 clusters, with LIFO selecting the newest policy versions inside each cluster.">
+  <img src="/assets/img/blog/fairness-async-rl/fig6-cluster-lifo.svg?v=2" alt="Two scatter plots of Token count vs Generation time showing a single workload partitioned into 3 clusters, with LIFO selecting the newest policy versions inside each cluster.">
   <figcaption>
-    <span class="lang-en"><strong>Figure 6.</strong> Within a single workload, trajectories are clustered by generation staleness and intrinsic features (such as token count), and LIFO selects the newest policy versions proportionally inside each cluster.</span>
-    <span class="lang-zh"><strong>图 6.</strong> 在单个 workload 内，按 generation staleness 与内生特征（如 token 数）聚类，再在每个类内部按比例用 LIFO 选出最新版本的样本。</span>
+    <span class="lang-en"><strong>Figure 6.</strong> Within a single workload, trajectories are clustered by generation time and intrinsic features (such as token count), and LIFO selects the newest policy versions proportionally inside each cluster.</span>
+    <span class="lang-zh"><strong>图 6.</strong> 在单个 workload 内，按 generation time 与内生特征（如 token 数）聚类，再在每个类内部按比例用 LIFO 选出最新版本的样本。</span>
   </figcaption>
 </figure>
 
