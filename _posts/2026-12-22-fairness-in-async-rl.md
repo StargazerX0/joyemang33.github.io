@@ -467,6 +467,29 @@ Roughly half of a cluster's draws come from its $$h_c$$ freshest trajectories wh
 *实验正在进行中——多任务训练曲线、staleness 诊断与消融结果将在完成后补充。*
 </div>
 
+## Citing Us
+
+<div class="lang-en" markdown="1">
+Our full paper is coming soon. In the meantime, please cite this blog post if you found it helpful. For discussion, contact <a href="mailto:qmang@berkeley.edu">qmang@berkeley.edu</a>.
+</div>
+
+<div class="lang-zh" markdown="1">
+完整论文即将发布。如果这篇博客对你有帮助，欢迎引用。如有讨论交流，欢迎联系 <a href="mailto:qmang@berkeley.edu">qmang@berkeley.edu</a>。
+</div>
+
+<div class="citation-code-block" markdown="1">
+
+```bibtex
+@misc{mang2026fairnessasyncrl,
+  title  = {Fairness, Fairness and More Fairness in LLM Async RL},
+  author = {Qiuyang Mang and Kunjun Li},
+  year   = {2026},
+  url    = {https://joyemang33.github.io/blog/2026/fairness-in-async-rl/}
+}
+```
+
+</div>
+
 <script>
   (function () {
     var root = document.getElementById("markdown-content") || document.body;
