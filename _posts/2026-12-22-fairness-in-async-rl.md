@@ -218,10 +218,10 @@ Under these assumptions, FIFO preserves the target proportions across workloads,
 </div>
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg" alt="Timeline showing a fast Math trajectory from a newer policy v4 waiting in the buffer behind a slower multi-turn SWE trajectory from an older policy v1 under FIFO scheduling.">
+  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg" alt="SWE starts with an older policy. Math starts later but finishes its rollout first. Both wait in the buffer. FIFO trains SWE first, then Math.">
   <figcaption>
-    <span class="lang-en"><strong>Figure 2.</strong> Under FIFO (ordered by policy version), a fast single-turn Math trajectory from a newer policy (\(v_4\)) finishes early yet sits waiting in the buffer behind slower SWE trajectories from an older policy (\(v_1\)), accumulating extra staleness.</span>
-    <span class="lang-zh"><strong>图 2.</strong> 在按 policy 版本排序的 FIFO 下，由更新版本（\(v_4\)）生成的快速 Math trajectory 很早就完成入队，却仍被迫在 buffer 中等待更早版本（\(v_1\)）的慢速 SWE trajectory 先被选走，白白积累 staleness。</span>
+    <span class="lang-en"><strong>Figure 2.</strong> Under FIFO (ordered by policy version), SWE starts with an older policy while Math starts later and finishes its rollout first; yet Math sits waiting in the buffer while FIFO trains SWE first, then Math—accumulating extra staleness.</span>
+    <span class="lang-zh"><strong>图 2.</strong> 在按 policy 版本排序的 FIFO 下，SWE 以较早版本的 policy 启动，Math 启动更晚却更早完成 rollout；但 FIFO 会先训练 SWE 再训练 Math，导致 Math 在 buffer 中白白等待并积累额外 staleness。</span>
   </figcaption>
 </figure>
 
@@ -451,7 +451,11 @@ $$
       if (persist) {
         try { localStorage.setItem("fairness-async-rl-lang", lang); } catch (e) {}
       }
-      if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+      if (
+        window.MathJax &&
+        typeof window.MathJax.typesetPromise === "function" &&
+        root.querySelectorAll("mjx-container").length === 0
+      ) {
         window.MathJax.typesetPromise([root]).catch(function () {});
       }
     }
