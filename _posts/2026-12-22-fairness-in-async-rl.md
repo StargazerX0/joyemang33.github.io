@@ -86,6 +86,11 @@ toc:
     background: rgba(184, 0, 95, 0.05) !important;
     border-radius: 0 8px 8px 0;
     margin: 1.25rem 0 !important;
+    font-size: 1rem !important;
+    line-height: inherit !important;
+  }
+  #markdown-content ol.recipe-list li {
+    margin-bottom: 0.55rem;
   }
   .wip-callout p:last-child,
   #markdown-content blockquote p:last-child {
@@ -428,33 +433,23 @@ $$
 ## Final Recipe
 
 <div class="lang-en" markdown="1">
-Putting everything together, at each training step our scheduler builds a batch $$B$$ of trajectories through a four-step pipeline:
+At each step, our scheduler builds a training batch in four steps:
 
-1. **Staleness eviction.** Drop any trajectory in the buffer whose staleness (policy versions elapsed since sampling began) exceeds the threshold $$k$$.
-2. **Between-workload quota (`mix_range`).** Assign each workload $$j$$ its target mix proportion $$p_j$$ of the batch (target $$p_j |B|$$ slots), allowing limited flexibility within $$[(1 - \varepsilon)\,p_j |B|,\; (1 + \varepsilon)\,p_j |B|]$$ (e.g., $$\varepsilon = 0.5$$) when a workload is temporarily short on waiting trajectories. If no valid batch falls within this range, wait briefly for more rollouts rather than breaking the target workload mix.
-3. **Within-workload two-feature clustering & proportional quotas.** Inside each workload, embed every trajectory using two online-standardized scalar features—its **signed advantage** $$\tilde{A}$$ and **log generation time** $$\tilde{t} = \mathrm{std}(\log(1 + T))$$—and maintain $$K$$ clusters via $$K$$-means over a sliding window of recent arrivals (refitted periodically, reassigning waiting trajectories to their nearest centroid). Split the workload's quota across clusters in proportion to each cluster's share of recent arrivals, preserving the empirical distribution across both trajectory duration and learning signal.
-4. **Within-cluster Soft LIFO.** Inside each cluster $$c$$ with step quota $$b_c$$, rank its waiting trajectories from freshest ($$r = 0$$) to stalest ($$r = 1, 2, \dots$$) and draw without replacement with exponentially decaying rank weights:
+1. **Staleness eviction.** Drop trajectories whose staleness exceeds the threshold $$k$$.
+2. **Between-workload quotas.** Allocate each workload $$j$$ its target share $$p_j$$ of the batch, allowing bounded slack within $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ before waiting for slower workloads.
+3. **Within-workload clustering.** Cluster recent arrivals in each workload into $$K$$ groups via $$K$$-means on two online-standardized features—**signed advantage** and **log generation time**—and split the workload's quota across clusters in proportion to recent arrivals.
+4. **Within-cluster Soft LIFO.** Inside each cluster $$c$$ (quota $$b_c$$), rank waiting trajectories from freshest ($$r = 0$$) to stalest and sample without replacement with weight $$w(r) = 2^{-r / h_c}$$, where $$h_c = \max(b_c, 1)$$.
+{: .recipe-list}
 </div>
 
 <div class="lang-zh" markdown="1">
-综合以上思路，在每一步训练时，我们的 scheduler 通过以下四步流水线从 buffer 中构建训练 batch $$B$$：
+每一步训练时，scheduler 按以下四步从 buffer 中选出一个 batch：
 
-1. **过期样本淘汰（Staleness Eviction）。** 淘汰 buffer 中所有 staleness（自开始采样以来经过的 policy 版本数）超过上限 $$k$$ 的 trajectories。
-2. **跨 Workload 配额分配（`mix_range`）。** 按各 workload 的目标混合比例 $$p_j$$ 分配 batch slots（目标 $$p_j |B|$$ 条），并在某 workload 暂时缺货时允许其占比在 $$[(1 - \varepsilon)\,p_j |B|,\; (1 + \varepsilon)\,p_j |B|]$$（如 $$\varepsilon = 0.5$$）内小幅浮动；若当前 buffer 无法凑出落在区间内的 batch，则短暂等待新 rollout 返回，避免破坏跨任务比例。
-3. **Workload 内双特征聚类与按比例配额。** 在每个 workload 内部，提取两个在线标准化的标量特征——**带符号的 advantage** $$\tilde{A}$$ 与**对数生成时间** $$\tilde{t} = \mathrm{std}(\log(1 + T))$$——在最近到达样本的滑动窗口上定期运行 $$K$$-means 聚类（每次重拟合时将 buffer 中等待的样本重新归入最近簇心），再按各簇在近期到达样本中的占比切分该 workload 的配额，同时保住生成时长与学习信号的分布。
-4. **簇内 Soft LIFO 采样。** 在每个簇 $$c$$ 内（本步配额为 $$b_c$$），将等待中的 trajectories 按新鲜度从最新（$$r = 0$$）到最旧（$$r = 1, 2, \dots$$）排序，并以按排名指数衰减的权重进行无放回采样：
-</div>
-
-$$
-w(r) = 2^{-r / h_c}, \qquad h_c = \max(b_c, 1).
-$$
-
-<div class="lang-en" markdown="1">
-Roughly half of a cluster's draws come from its $$h_c$$ freshest trajectories while older ones retain a smoothly decaying probability that halves every $$h_c$$ ranks—eliminating any staleness-scale hyperparameter and gracefully adapting to buffer supply.
-</div>
-
-<div class="lang-zh" markdown="1">
-这样约一半的采样来自簇内最新的 $$h_c$$ 条轨迹，更旧的样本被选中的概率每过 $$h_c$$ 个名次减半——既无需手动调节 staleness 衰减尺度，又能随 buffer 供给量自动平滑过渡（供给稀缺时退化为近似均匀采样）。
+1. **过期淘汰。** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
+2. **跨 Workload 配额。** 按各 workload 的目标比例 $$p_j$$ 分配 batch slots，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则短暂等待慢任务。
+3. **Workload 内双特征聚类。** 在每个 workload 内，用在线标准化的**带符号 advantage** 与**对数生成时间**两个特征做 $$K$$-means 聚类，并按各簇的近期到达占比分配配额。
+4. **簇内 Soft LIFO。** 在每个簇 $$c$$（配额 $$b_c$$）内，按新鲜度从高到低排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
+{: .recipe-list}
 </div>
 
 ## Experiments
