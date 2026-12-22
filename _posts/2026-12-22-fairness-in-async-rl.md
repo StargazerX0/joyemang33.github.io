@@ -359,13 +359,13 @@ For example, on the exact same Math problem, short trajectories may have already
 <div class="lang-en" markdown="1">
 **This means we need *more* fairness.**
 
-Interestingly, while we have been talking about how to reduce staleness, part of a trajectory's staleness is already fixed the moment it enters the buffer:
+Interestingly, while we have been talking about how to reduce staleness, part of a trajectory's staleness is already fixed the moment it enters the buffer ([Li et al., 2026](https://arxiv.org/abs/2609.36830)):
 </div>
 
 <div class="lang-zh" markdown="1">
 **这也意味着我们需要更多的 fairness。**
 
-有意思的是，前面我们一直在讨论怎么降低 staleness，但其实一条 trajectory 进入 buffer 的时候，它的一部分 staleness 就已经确定了：
+有意思的是，前面我们一直在讨论怎么降低 staleness，但其实一条 trajectory 进入 buffer 的时候，它的一部分 staleness 就已经确定了（[Li et al., 2026](https://arxiv.org/abs/2609.36830)）：
 </div>
 
 $$
