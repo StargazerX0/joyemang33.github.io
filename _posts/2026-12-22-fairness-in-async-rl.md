@@ -689,13 +689,29 @@ At each step, our scheduler builds a training batch in four steps:
 ### Setup
 
 <div class="lang-en" markdown="1">
-**Training algorithm & hyperparameters.** We train with GRPO-style group-centered policy gradients using [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled reverse-KL penalty toward the sampler policy: for each token with staleness $$a \ge 1$$, the per-token loss is $$-A\bigl(\log \pi_\theta(y) - \mathbb{E}_\mu[\log \pi_\theta]\bigr) + \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta)$$ with $$\beta_a = 0.3 / \sqrt{a}$$ ($$\beta_0 = 0$$, estimated via top-128 sampler logprobs). Advantages are group-centered without standard-deviation normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, over a **group size of 8** rollouts per prompt. Each training step uses a **batch size of 128 trajectories** (16 prompt groups × 8 rollouts), optimized with **SGD** (`lr = 0.02`, gradient-norm clipping `1.0`) and sampling temperature `1.0`.
+**Training algorithm & hyperparameters.** We train with GRPO-style group-centered policy gradients using [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/) toward the sampler policy. For a token $$y$$ with staleness $$a$$, the per-token loss is:
+</div>
+
+<div class="lang-zh" markdown="1">
+**训练算法与超参数。** 我们采用 GRPO 风格的组内中心化策略梯度，结合 [Score Centering](https://arxiv.org/abs/2609.20807) 与按 staleness 缩放的 sampler 方向 [KL 惩罚](https://normaluhr.github.io/en/p/score-function-centering-kl/)。对于 staleness 为 $$a$$ 的 token $$y$$，单 token 损失为：
+</div>
+
+$$
+\mathcal{L}(y)
+= -A\bigl(\log \pi_\theta(y) - \mathbb{E}_{\mu}[\log \pi_\theta]\bigr)
++ \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta),
+\qquad
+\beta_a = \begin{cases} 0.3 / \sqrt{a}, & a \ge 1, \\ 0, & a = 0. \end{cases}
+$$
+
+<div class="lang-en" markdown="1">
+The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs. Advantages are group-centered without standard-deviation normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, over a **group size of 8** rollouts per prompt. Each training step uses a **batch size of 128 trajectories** (16 prompt groups × 8 rollouts), optimized with **SGD** (`lr = 0.02`, gradient-norm clipping `1.0`) and sampling temperature `1.0`.
 
 **System & workloads.** Each run uses 4 GPUs (1 TorchTitan trainer, 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
 </div>
 
 <div class="lang-zh" markdown="1">
-**训练算法与超参数。** 我们采用 GRPO 风格的组内中心化策略梯度，结合 [Score Centering](https://arxiv.org/abs/2609.20807) 与按 staleness 缩放的 sampler 方向 KL 惩罚：对于 staleness 为 $$a \ge 1$$ 的 token，单 token 损失为 $$-A\bigl(\log \pi_\theta(y) - \mathbb{E}_\mu[\log \pi_\theta]\bigr) + \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta)$$，其中 $$\beta_a = 0.3 / \sqrt{a}$$（$$\beta_0 = 0$$，基于 sampler 的 top-128 logprob 估计）。Advantage 采用不做标准差归一化的组内中心化 $$A = 2\,(r - \bar{r}_{\text{group}})$$（**group size = 8**）。每个训练步的 **batch size 为 128 条 trajectory**（16 个 prompt × 8 条 rollout），使用 **SGD** 优化器（`lr = 0.02`，梯度范数裁剪 `1.0`），采样温度 `1.0`。
+其中期望 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 基于 sampler 的 top-128 logprob 估计；advantage 采用不做标准差归一化的组内中心化 $$A = 2\,(r - \bar{r}_{\text{group}})$$（**group size = 8**）。每个训练步的 **batch size 为 128 条 trajectory**（16 个 prompt × 8 条 rollout），使用 **SGD** 优化器（`lr = 0.02`，梯度范数裁剪 `1.0`），采样温度 `1.0`。
 
 **系统与任务配置。** 每次实验使用 4 张 GPU（1 张 TorchTitan trainer，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
 </div>
