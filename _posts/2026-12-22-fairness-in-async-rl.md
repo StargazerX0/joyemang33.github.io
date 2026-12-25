@@ -457,12 +457,200 @@ At each step, our scheduler builds a training batch in four steps:
 
 ## Experiments
 
-<div class="wip-callout lang-en" markdown="1">
-*Experiments are currently underway—multi-workload learning curves, staleness diagnostics, and ablations will be added here soon.*
+<div class="lang-en" markdown="1">
+**Setup.** Each run uses 4 GPUs: one for the trainer and three for samplers. A training step uses 16 prompts with 8 trajectories each, and trajectories whose staleness exceeds $$k = 256$$ are evicted. Every setting mixes four workloads at a fixed ratio. To mimic real tool and verifier latency, we add a fixed delay to every interaction round: 200 s for Search-QA, 100 s for FrozenLake, 90 s for GSM8K, 30 s for Sokoban, and none for Countdown and WebShop. A single-turn Countdown trajectory returns in seconds, while a multi-turn Search-QA trajectory takes several hundred seconds.
+
+Two system choices apply to every scheduler. First, the system is kept slightly trainer-bound: slots freed by evicting stale data are capped so that generation stays at about 1.4× the amount trained (FIFO never evicts, so it stays near 1.0×). Second, a weight sync does not recompute requests that are already being generated; only new prompts start from the new weights.
+
+**Schedulers.** We compare six:
+
+- **FIFO** and **Random**: ignore workloads; take the oldest prompts, or prompts uniformly at random.
+- **Workload-fair FIFO / Random / LIFO**: the same between-workload quotas as our method (each workload's share of a batch may move within ±50% of its target), and oldest-first, random, or freshest-first inside a workload. Workload-fair LIFO is the "LIFO with Fairness" described above.
+- **Ours**: the full algorithm of the previous section ($$K = 8$$).
+
+**Settings.**
+
+| Setting | Model | Workload mix |
+|---|---|---|
+| 1 | Qwen3-0.6B | Search-QA 15% / FrozenLake 40% / Sokoban 15% / Countdown 30% |
+| 2 | Qwen3-0.6B | Search-QA 15% / WebShop 40% / Sokoban (harder) 15% / Countdown 30% |
+| 3 | Qwen3-0.6B | Search-QA 40% / WebShop 15% / Sokoban 30% / Countdown 15% (slow workloads dominate) |
+| 4 | Qwen3-0.6B | GSM8K 40% / Search-QA 20% / Sokoban 20% / Countdown 20%; 2,000 steps, $$k = 512$$ |
+| 5 | Qwen3.5-2B | same as Setting 1 |
+| 6 | Qwen3.5-2B | Search-QA 35% / FrozenLake 35% / Sokoban 20% / Countdown 10% |
+
+All scores below are validation scores on held-out prompts (128 prompts per workload, 16 samples each), weighted by the mix. We compare at the **same number of training steps** (1,000, or 2,000 in Setting 4): every scheduler gets the same number of gradient updates. Every number is a single run. Repeating a configuration moves the total by 0.03–0.08, so differences below about 0.05 should not be read as conclusions.
 </div>
 
-<div class="wip-callout lang-zh" markdown="1">
-*实验正在进行中——多任务训练曲线、staleness 诊断与消融结果将在完成后补充。*
+<div class="lang-zh" markdown="1">
+**实验配置。** 每次 run 用 4 张 GPU：1 张给 trainer，3 张给 sampler。每个训练步用 16 个 prompt，每个 prompt 采 8 条 trajectory；staleness 超过 $$k = 256$$ 的 trajectory 会被淘汰。每个 setting 把四个 workload 按固定比例混在一起训练。为了模拟真实场景里工具调用和验证的耗时，我们给每一轮交互加了固定的延迟：Search-QA 200 秒，FrozenLake 100 秒，GSM8K 90 秒，Sokoban 30 秒，Countdown 和 WebShop 不加。单轮的 Countdown 几秒就能返回，多轮的 Search-QA 要几百秒。
+
+有两点系统配置对所有 scheduler 都一样。第一，系统保持略微 trainer-bound：因淘汰旧数据而腾出的 buffer 位置有上限，使生成量保持在训练量的约 1.4 倍（FIFO 不淘汰数据，所以一直在 1.0 倍附近）。第二，同步权重时不重算正在生成的请求，只有新开始的 prompt 使用新权重。
+
+**对比的 scheduler** 共六种：
+
+- **FIFO** 和 **Random**：不区分 workload，分别取最旧的 prompt 和随机取。
+- **Workload-fair FIFO / Random / LIFO**：使用和我们的方法相同的 workload 配额（每个 batch 里各 workload 的占比允许在目标附近 ±50% 浮动），workload 内部分别取最旧的、随机取、取最新的。其中 Workload-fair LIFO 就是前文的 LIFO with Fairness。
+- **Ours**：上一节的完整算法（$$K = 8$$）。
+
+**Setting。**
+
+| Setting | 模型 | Workload 混合比例 |
+|---|---|---|
+| 1 | Qwen3-0.6B | Search-QA 15% / FrozenLake 40% / Sokoban 15% / Countdown 30% |
+| 2 | Qwen3-0.6B | Search-QA 15% / WebShop 40% / Sokoban（更难）15% / Countdown 30% |
+| 3 | Qwen3-0.6B | Search-QA 40% / WebShop 15% / Sokoban 30% / Countdown 15%（慢任务占多数） |
+| 4 | Qwen3-0.6B | GSM8K 40% / Search-QA 20% / Sokoban 20% / Countdown 20%；训练 2,000 步，$$k = 512$$ |
+| 5 | Qwen3.5-2B | 与 Setting 1 相同 |
+| 6 | Qwen3.5-2B | Search-QA 35% / FrozenLake 35% / Sokoban 20% / Countdown 10% |
+
+下面的分数都是 held-out prompts 上的验证分数（每个 workload 128 个 prompt，各采样 16 次），按混合比例加权。我们在**同样的训练步数**下比较（1,000 步，Setting 4 是 2,000 步）：每种 scheduler 做了同样多次梯度更新。所有数字都是单次 run。同一配置重复跑一次，总分可以相差 0.03 到 0.08，所以 0.05 以内的差别不应当作结论。
+</div>
+
+### Main Results
+
+<figure class="fairness-figure">
+  <img src="/assets/img/blog/fairness-async-rl/fig7-main-results.svg" alt="Grouped bar chart of validation score at equal training steps for FIFO, Workload-fair Random, Workload-fair LIFO and Ours in six settings.">
+  <figcaption>
+    <span class="lang-en"><strong>Figure 7.</strong> Validation score at the same number of training steps in the six settings (single runs). The full table with all six schedulers is below.</span>
+    <span class="lang-zh"><strong>图 7.</strong> 六个 setting 在同样训练步数下的验证总分（单次 run）。六种 scheduler 的完整数字见下表。</span>
+  </figcaption>
+</figure>
+
+| Setting | FIFO | Random | Workload-fair FIFO | Workload-fair Random | Workload-fair LIFO | Ours |
+|---|---|---|---|---|---|---|
+| 1 | 0.198 | 0.278 | 0.305 | 0.291 | 0.300 | **0.367** |
+| 2 | 0.357 | 0.423 | 0.366 | **0.439** | 0.432 | 0.400 |
+| 3 | 0.345 | 0.298 | 0.333 | **0.353** | 0.323 | 0.347 |
+| 4 | 0.553 | 0.538 | 0.491 | 0.540 | 0.556 | **0.574** |
+| 5 | 0.567 | 0.596 | 0.517 | 0.602 | 0.642 | **0.657** |
+| 6 | 0.517 | 0.493 | 0.503 | **0.635** | 0.572 | 0.593 |
+| Mean | 0.423 | 0.438 | 0.419 | 0.477 | 0.471 | **0.490** |
+
+<div class="lang-en" markdown="1">
+Three things stand out.
+
+1. **FIFO pays a clear price.** Our method is never below FIFO, and is clearly ahead in Settings 1, 5 and 6 (+0.17, +0.09, +0.08). Settings 3 and 4 are within run-to-run noise.
+2. **Most of the gain comes from fairness between workloads plus not training on the oldest data.** Workload-fair Random and Workload-fair LIFO already recover most of the gap to FIFO. Workload-fair FIFO does not: quotas alone, with oldest-first inside a workload, are no better than plain FIFO.
+3. **Our method has the best mean and is first or second in five of six settings**, but its margin over Workload-fair Random (three wins, three losses, +0.01 on average) is inside the noise of single runs. What it reliably adds is fresher data, shown below.
+
+Workload-fair LIFO has a failure case of its own. In Setting 2 its total is high, but one workload is never learned:
+</div>
+
+<div class="lang-zh" markdown="1">
+有三点值得注意。
+
+1. **FIFO 明显吃亏。** 我们的方法在六个 setting 里都不低于 FIFO，其中 Setting 1、5、6 明显领先（+0.17、+0.09、+0.08），Setting 3 和 4 的差距在单次 run 的波动之内。
+2. **大部分收益来自 workload 之间的 fairness，加上不去训练最旧的数据。** Workload-fair Random 和 Workload-fair LIFO 已经拿回了和 FIFO 之间的大部分差距。Workload-fair FIFO 则没有：只加配额、workload 内部仍然先取最旧的，并不比 FIFO 好。
+3. **我们的方法平均分最高，在六个 setting 中的五个排第一或第二**，但它相对 Workload-fair Random 的优势（三胜三负，平均 +0.01）在单次 run 的波动之内。它稳定多出来的是更新鲜的数据，见下文。
+
+Workload-fair LIFO 有它自己的失败情形。在 Setting 2 里它的总分很高，但有一个 workload 始终没有学会：
+</div>
+
+| Setting 2 | Search-QA | WebShop | Sokoban | Countdown | Total |
+|---|---|---|---|---|---|
+| FIFO | 0.188 | 0.534 | 0.190 | 0.291 | 0.357 |
+| Workload-fair LIFO | **0.058** | 0.540 | 0.209 | 0.587 | 0.432 |
+| Ours | 0.206 | 0.549 | 0.203 | 0.397 | 0.400 |
+
+<div class="lang-en" markdown="1">
+Under Workload-fair LIFO, Search-QA moves only from 0.035 at the start to 0.058, while FIFO and our method both reach about 0.2. Its total is carried by Countdown.
+</div>
+
+<div class="lang-zh" markdown="1">
+在 Workload-fair LIFO 下，Search-QA 只从起点的 0.035 到了 0.058，而 FIFO 和我们的方法都到了 0.2 左右。它的总分是靠 Countdown 撑起来的。
+</div>
+
+### Fairness within Workloads, Measured
+
+<div class="lang-en" markdown="1">
+For each workload we split the trajectories into thirds by return time and look at the slowest third: its share among trained trajectories divided by its share among arrivals (1.0 means no bias against slow trajectories). We also report the average staleness at training time for the fast / middle / slow thirds.
+</div>
+
+<div class="lang-zh" markdown="1">
+我们把每个 workload 的 trajectories 按返回时间分成快、中、慢三份，看最慢的那一份：它在被训练的 trajectories 里的占比，除以它在到达的 trajectories 里的占比（1.0 表示对慢 trajectory 没有偏差）。同时给出快 / 中 / 慢三份在被训练时的平均 staleness。
+</div>
+
+| Setting | Scheduler | Slowest third: trained / arrived | Staleness at training (fast / middle / slow) |
+|---|---|---|---|
+| 5 | FIFO | 1.00 | 251 / 239 / 186 |
+| 5 | Workload-fair Random | 0.96 | 114 / 130 / 125 |
+| 5 | Workload-fair LIFO | 0.55 | 33 / 55 / 65 |
+| 5 | Ours | 0.74 | 36 / 58 / 65 |
+| 6 | FIFO | 1.00 | 242 / 248 / 180 |
+| 6 | Workload-fair Random | 0.98 | 103 / 121 / 110 |
+| 6 | Workload-fair LIFO | 0.66 | 26 / 47 / 58 |
+| 6 | Ours | 0.88 | 33 / 53 / 62 |
+
+<div class="lang-en" markdown="1">
+Workload-fair Random is the most even but trains on data two to three times staler. Workload-fair LIFO is the freshest but under-trains slow trajectories by a third or more. Our method trains on data as fresh as LIFO's while removing roughly half of LIFO's bias against slow trajectories. It does not remove all of it.
+</div>
+
+<div class="lang-zh" markdown="1">
+Workload-fair Random 最均匀，但训练到的数据要旧 2 到 3 倍。Workload-fair LIFO 最新鲜，但慢 trajectory 被训练的比例少了三分之一以上。我们的方法训练到的数据和 LIFO 一样新，同时把 LIFO 对慢 trajectory 的偏差消掉了大约一半，但没有完全消除。
+</div>
+
+### Adding Multi-turn SWE
+
+<div class="lang-en" markdown="1">
+We add multi-turn SWE-smith tasks to the Setting 1 workloads with Qwen3.5-2B, first at 5% of the mix (143 training tasks, 45 held-out tasks) and then at 20% (390 training tasks, 102 held-out tasks, some from repositories never seen in training).
+</div>
+
+<div class="lang-zh" markdown="1">
+我们在 Setting 1 的四个 workload 之外加入多轮的 SWE-smith 任务，模型是 Qwen3.5-2B。先让 SWE 占 5%（143 个训练任务，45 个 held-out 任务），再提高到 20%（390 个训练任务，102 个 held-out 任务，其中一部分来自训练中没有出现过的代码仓库）。
+</div>
+
+| At 1,000 training steps | Total (SWE 5%) | SWE (SWE 5%) | Total (SWE 20%) | SWE (SWE 20%) |
+|---|---|---|---|---|
+| FIFO | 0.523 | 0.581 | 0.525 | 0.705 |
+| Ours, run 1 | **0.680** | 0.569 | **0.657** | 0.764 |
+| Ours, run 2 | **0.637** | 0.442 | **0.678** | 0.682 |
+
+<figure class="fairness-figure">
+  <img src="/assets/img/blog/fairness-async-rl/fig8-swe20.svg" alt="Two line charts for the SWE 20% setting: total validation score and SWE-only validation score against generated prompts, for FIFO and two runs of our method.">
+  <figcaption>
+    <span class="lang-en"><strong>Figure 8.</strong> SWE at 20% of the mix: validation score against the number of generated prompts. Left: total. Right: SWE only.</span>
+    <span class="lang-zh"><strong>图 8.</strong> SWE 占 20% 的 setting：验证分数随生成的 prompt 数的变化。左：总分。右：只看 SWE。</span>
+  </figcaption>
+</figure>
+
+<div class="lang-en" markdown="1">
+The total is clearly higher than FIFO's in both settings: +0.11 to +0.16 at equal training steps, and +0.05 to +0.08 at equal generated data. The lead comes from the other workloads (FrozenLake, Sokoban, Countdown). On SWE itself we see no consistent difference: our runs land on both sides of FIFO, and two runs of our own method differ from each other by about 0.1.
+</div>
+
+<div class="lang-zh" markdown="1">
+两个 setting 里，我们的总分都明显高于 FIFO：同样训练步数下高 0.11 到 0.16，同样生成量下高 0.05 到 0.08。领先来自其他 workload（FrozenLake、Sokoban、Countdown）。SWE 单项上看不出稳定的差别：我们的 run 有的高于 FIFO、有的低于 FIFO，而我们自己两次 run 之间就相差约 0.1。
+</div>
+
+### Ablations
+
+<div class="lang-en" markdown="1">
+We remove one part of the method at a time (one run each, score at 1,000 training steps):
+</div>
+
+<div class="lang-zh" markdown="1">
+每次去掉方法的一个部分，其余不变（各跑一次，第 1,000 步的验证总分）：
+</div>
+
+| Variant | Setting 1 | Setting 5 | Setting 6 |
+|---|---|---|---|
+| Ours (full) | 0.367 | 0.657 | 0.593 |
+| No within-workload clusters | 0.337 | 0.700 | 0.587 |
+| No staleness eviction | 0.343 | 0.663 | 0.601 |
+| No slack range on workload quotas | 0.362 | 0.650 | 0.642 |
+| Hard LIFO inside a cluster | 0.317 | 0.677 | — |
+| FIFO (reference) | 0.198 | 0.567 | 0.517 |
+
+<div class="lang-en" markdown="1">
+Removing any single part changes the score by no more than run-to-run noise, and not in a consistent direction across settings; every variant stays above FIFO. With single runs we cannot attribute the gain to one component. What the data supports is the overall recipe: fairness between workloads, and a preference for fresh data inside each workload.
+
+*Runs with a larger model (Qwen3.5-4B), training curves and cluster visualizations will be added.*
+</div>
+
+<div class="lang-zh" markdown="1">
+去掉任何一个部分，分数的变化都不超过单次 run 的波动，而且在不同 setting 里方向不一致；所有版本都高于 FIFO。在单次 run 的条件下，我们无法把收益归到某一个部件上。数据支持的是整体做法：workload 之间保持公平，workload 内部优先使用新数据。
+
+*更大模型（Qwen3.5-4B）的实验、训练曲线和聚类可视化将在之后补充。*
 </div>
 
 ## Citing Us
