@@ -479,12 +479,14 @@ toc:
       font-size: 0.9rem;
     }
     #markdown-content mjx-container[display="true"] {
-      font-size: 84%;
       max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
       padding-bottom: 0.15rem;
       -webkit-overflow-scrolling: touch;
+    }
+    #markdown-content mjx-container[display="true"] mjx-math {
+      font-size: 84% !important;
     }
   }
 </style>
