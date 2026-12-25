@@ -73,11 +73,56 @@ toc:
     font-size: 0.88rem;
     color: var(--global-text-color-light, #666);
   }
+  .fig-pair-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem 1.25rem;
+    margin: 1.4rem 0 0.7rem;
+    padding: 0.48rem 0.9rem;
+    background: var(--global-bg-color, transparent);
+    border-top: 1px solid rgba(127, 127, 127, 0.16);
+    border-bottom: 1px solid rgba(127, 127, 127, 0.16);
+    font-size: 0.84rem;
+    color: var(--global-text-color, #2a272a);
+  }
+  .fig-pair-legend .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    white-space: nowrap;
+  }
+  .fig-pair-legend .leg-ours {
+    color: #B8005F;
+    font-weight: 600;
+  }
+  .fig-pair-legend .leg-line {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    border-radius: 1px;
+  }
+  .fig-pair-legend .leg-line.thick {
+    border-top-width: 2.6px;
+  }
+  .fig-pair-legend .leg-line.dashed {
+    border-top-style: dashed;
+  }
+  .fig-pair-legend .leg-sep {
+    color: rgba(127, 127, 127, 0.45);
+    user-select: none;
+  }
+  .fig-pair-legend .leg-shape {
+    color: #59565a;
+    font-size: 0.8rem;
+  }
   .fairness-fig-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    margin: 1.5rem 0 1.45rem;
+    margin: 0 0 1.45rem;
     align-items: start;
   }
   @media (max-width: 680px) {
@@ -977,16 +1022,25 @@ To diagnose how each scheduler trades off **data freshness** against **within-wo
 为了进一步看清不同 scheduler 在**数据新鲜度**与**workload 内公平性**之间的权衡，我们将每个 workload 已完成的轨迹按返回时间均分为快、中、慢三段，统计被训练样本的平均 staleness（相隔的模型版本数），以及最慢三分之一样本的“训练占比 / 到达占比”（1.00 表示完全按比例）。
 </div>
 
+<div class="fig-pair-legend" aria-label="Legend for Figures 8 and 9">
+  <span class="leg-item leg-ours"><span class="leg-line thick" style="color:#B8005F;"></span>Ours</span>
+  <span class="leg-item"><span class="leg-line dashed" style="color:#D4881C;"></span>Workload-fair LIFO</span>
+  <span class="leg-item"><span class="leg-line" style="color:#2C6BA0;"></span>Workload-fair Random</span>
+  <span class="leg-item"><span class="leg-line" style="color:#4E4C52;"></span>FIFO</span>
+  <span class="leg-sep" aria-hidden="true">|</span>
+  <span class="leg-item leg-shape">● S5</span>
+  <span class="leg-item leg-shape">◆ S6</span>
+</div>
 <div class="fairness-fig-pair">
   <figure class="fairness-figure">
-    <img src="/assets/img/blog/fairness-async-rl/fig8a-staleness-tercile.svg" alt="Trained staleness across fast, middle, and slow speed terciles in Setting 5.">
+    <img src="/assets/img/blog/fairness-async-rl/fig8a-staleness-tercile.svg?v=2" alt="Trained staleness across fast, middle, and slow speed terciles in Setting 5.">
     <figcaption>
       <span class="lang-en"><strong>Figure 8.</strong> Trained staleness across return-speed terciles in Setting 5 (Qwen3.5-2B).</span>
       <span class="lang-zh"><strong>图 8.</strong> Setting 5（Qwen3.5-2B）快、中、慢三段轨迹被训练时的平均 staleness。</span>
     </figcaption>
   </figure>
   <figure class="fairness-figure">
-    <img src="/assets/img/blog/fairness-async-rl/fig8b-freshness-fairness.svg" alt="Freshness versus slow-trajectory fairness trade-off across Settings 5 and 6.">
+    <img src="/assets/img/blog/fairness-async-rl/fig8b-freshness-fairness.svg?v=2" alt="Freshness versus slow-trajectory fairness trade-off across Settings 5 and 6.">
     <figcaption>
       <span class="lang-en"><strong>Figure 9.</strong> Freshness–fairness trade-off across Settings 5 and 6; Ours matches LIFO's freshness while recovering slow-trajectory share.</span>
       <span class="lang-zh"><strong>图 9.</strong> Setting 5 与 6 的新鲜度–公平性权衡：Ours 保持与 LIFO 相当的新鲜度，同时显著挽回慢轨迹占比。</span>

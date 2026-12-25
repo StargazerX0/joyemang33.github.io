@@ -456,6 +456,21 @@ I was a World Finalist at the 46th International Collegiate Programming Contest 
   </article>
 
   <article class="featured-paper">
+    <a class="featured-paper-visual" href="/blog/2026/fairness-in-async-rl/" aria-label="Fairness in LLM async RL blog">
+      <img src="/assets/img/blog/fairness-async-rl/fig4-workload-fairness.svg" alt="FIFO, LIFO, and LIFO with fairness across workloads in async RL">
+    </a>
+    <div>
+      <h4><a href="/blog/2026/fairness-in-async-rl/">Fairness, Fairness and More Fairness in LLM Async RL</a></h4>
+      <p class="featured-paper-authors"><strong>Qiuyang Mang*</strong>, Kunjun Li*</p>
+      <p class="featured-paper-meta">Blog 2026</p>
+      <p class="featured-paper-desc">Why buffer scheduling matters as much as the off-policy loss in async RL, and how combining between-workload quotas with within-workload clustering and Soft LIFO achieves fresh, unbiased training.</p>
+      <div class="featured-paper-links">
+        <a href="/blog/2026/fairness-in-async-rl/">blog</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="featured-paper">
     <a class="featured-paper-visual" href="https://sky-posttrain.github.io/score-centering-async-rl/" aria-label="Score centering in async RL blog">
       <img src="/assets/img/featured-publications/score-centering-async-rl.svg" alt="Async RL pipeline: samplers, a rollout buffer tagged by policy version, and the trainer">
     </a>
