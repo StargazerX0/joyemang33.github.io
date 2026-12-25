@@ -452,7 +452,7 @@ Under these assumptions, FIFO preserves the target proportions across workloads,
 </div>
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg?v=3" alt="SWE starts with an older policy. Math starts later but finishes its rollout first. Both wait in the buffer. FIFO trains SWE first, then Math.">
+  <img src="/assets/img/blog/fairness-async-rl/fig2-fifo-waiting.svg?v=4" alt="SWE starts with an older policy. Math starts later but finishes its rollout first. Both wait in the buffer. FIFO trains SWE first, then Math.">
   <figcaption>
     <span class="lang-en"><strong>Figure 2.</strong> Under FIFO (ordered by policy version), SWE starts with an older policy while Math starts later and finishes its rollout first; yet Math sits waiting in the buffer while FIFO trains SWE first, then Math—accumulating extra staleness.</span>
     <span class="lang-zh"><strong>图 2.</strong> 在按 policy 版本排序的 FIFO 下，SWE 以较早版本的 policy 启动，Math 启动更晚却更早完成 rollout；但 FIFO 会先训练 SWE 再训练 Math，导致 Math 在 buffer 中白白等待并积累额外 staleness。</span>
@@ -578,7 +578,7 @@ For example, on the exact same Math problem, short trajectories may have already
 </div>
 
 <figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig5-within-workload-bias.svg?v=3" alt="Timeline showing short vs long trajectories from the same prompt and policy: the short rollout finishes and sits in the buffer before batch selection, while the long rollout is still generating.">
+  <img src="/assets/img/blog/fairness-async-rl/fig5-within-workload-bias.svg?v=4" alt="Timeline showing short vs long trajectories from the same prompt and policy: the short rollout finishes and sits in the buffer before batch selection, while the long rollout is still generating.">
   <figcaption>
     <span class="lang-en"><strong>Figure 5.</strong> Even for the same prompt and policy version, short trajectories enter the buffer before batch selection while long trajectories are still generating—creating an inherent length bias under LIFO.</span>
     <span class="lang-zh"><strong>图 5.</strong> 即使来自同一个 prompt 和同一版 policy，短 trajectory 在 batch 选取前就已入队，长 trajectory 仍在生成中，导致 LIFO 天然偏向短样本。</span>
@@ -918,7 +918,7 @@ Select a setting and workload below to inspect the mix-weighted **Total** or per
 
 <div class="curve-explorer" id="setting-explorer">
   <div class="cc-frame">
-    <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=3" alt="Setting 1 — Total training reward">
+    <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=4" alt="Setting 1 — Total training reward">
   </div>
   <div class="curve-controls">
     <div class="ctrl-row">
@@ -1052,7 +1052,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
       function renderExplorer() {
         var cfg = SETTINGS[curS];
         if (curW >= cfg.tabs.length) curW = 0;
-        seImg.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=3";
+        seImg.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=4";
         seImg.alt = curS.toUpperCase() + " — " + cfg.tabs[curW] + " training reward";
         seNoteEn.innerHTML = cfg.en;
         seNoteZh.innerHTML = cfg.zh;
