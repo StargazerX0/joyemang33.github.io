@@ -228,11 +228,15 @@ toc:
     text-align: center;
   }
   .takeaway-box {
-    padding: 0.9rem 1.15rem;
+    padding: 0.85rem 1.15rem;
     border-left: 3.5px solid #B8005F;
     background: rgba(184, 0, 95, 0.045);
     border-radius: 0 8px 8px 0;
-    margin: 1.25rem 0 1.4rem;
+    margin: 1.25rem 0 1.45rem;
+  }
+  .takeaway-box p {
+    margin: 0;
+    line-height: 1.62;
   }
   .takeaway-box ul {
     margin: 0;
@@ -1048,32 +1052,27 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  - **Reducing staleness pays off far more than the cost of discarded rollouts.** Both global FIFO (0.423 mean) and Workload-fair FIFO (0.419) consistently lag behind fresher schedulers. Evicting ~25–30% of stale trajectories (~1.4× generation-to-training ratio) is a small price to pay: even at **matched generated rollouts** (with fewer trainer updates), Ours still beats FIFO in all 6 settings (0.493 vs. 0.438 mean) and on multi-turn SWE (0.676 / 0.681 vs. 0.610).
-  - **Between-workload fairness drives a large gain, making Workload-fair Random a strong baseline.** Adding per-workload quotas raises Random from 0.438 to 0.477 mean across Settings 1–6 (and reaches 0.731 on Setting 7); across many mixtures, **Workload-fair Random** is already competitive without any within-workload scheduling.
-  - **Clustering + Soft LIFO achieves much lower staleness while avoiding hard LIFO's instability.** Directly applying hard LIFO inside each workload (**Workload-fair LIFO**) starves slow trajectories and can destabilize harder tasks (e.g., Search-QA in Setting 2). Combining within-workload clustering with Soft LIFO matches LIFO-level freshness (2–3× fresher than Workload-fair Random; see below) while keeping training stable and reaching the highest overall mean (0.490).
-  - **Findings generalize across model scales, families, and domains.** The same pattern holds across three scales (**0.6B, 2B, 4B**), two model families (**Qwen3** and **Qwen3.5**), and heterogeneous mixtures spanning math reasoning, search, games, web navigation, and multi-turn **SWE** (0.657 / 0.678 vs. 0.525 for FIFO).
+  **Takeaway 1 — Between-workload fairness drives a large gain, making Workload-fair Random a strong baseline.** Adding per-workload quotas raises Random from 0.438 to 0.477 mean across Settings 1–6 (and reaches 0.731 on Setting 7); across many mixtures, **Workload-fair Random** is already competitive without any within-workload scheduling.
   </div>
   <div class="lang-zh" markdown="1">
-  - **降低 staleness 收益显著，丢弃过期 rollout 的代价远小于收益。** 全局 FIFO（均值 0.423）与 Workload-fair FIFO（0.419）均明显落后于优先训练新鲜样本的策略。即便淘汰约 25%–30% 的过期轨迹（生成/训练比约 1.4×），在**相同生成量**下（Ours 训练步数更少），Ours 仍在全部 6 个 setting 上高于 FIFO（均值 0.493 vs. 0.438），并在多轮 SWE 上保持领先（0.676 / 0.681 vs. 0.610）。
-  - **跨任务公平（Workload Fairness）带来明显提升，配合随机采样已足够强。** 加入按 workload 分配配额后，Random 在 Setting 1–6 的均值由 0.438 提升至 0.477（Setting 7 达 0.731）；在许多混合配置下，**Workload-fair Random** 本身已是相当可靠的 baseline。
-  - **聚类 + Soft LIFO 兼具更低 staleness 与稳定性，而任务内直接硬 LIFO 容易不稳定。** 在每个 workload 内直接采用硬 LIFO（**Workload-fair LIFO**）会压低慢轨迹的训练占比，并导致部分困难任务训练不稳定（如 Setting 2 的 Search-QA）。引入任务内聚类与 Soft LIFO 后，既能获得与 LIFO 相当的新鲜度（比 Workload-fair Random 新鲜 2–3×，见下文），又保持训练稳定并取得最高综合均值（0.490）。
-  - **结论在不同模型规模、家族与任务域下均成立。** 上述规律在 **0.6B / 2B / 4B** 三个规模、**Qwen3 / Qwen3.5** 两个模型家族，以及覆盖数学推理、搜索、博弈、网页交互与多轮 **SWE**（0.657 / 0.678 vs. FIFO 0.525）的多域混合配置中均得到验证。
+  **核心结论 1 — 跨任务公平（Workload Fairness）带来明显提升，配合随机采样已足够强。** 加入按 workload 分配配额后，Random 在 Setting 1–6 的均值由 0.438 提升至 0.477（Setting 7 达 0.731）；在许多混合配置下，**Workload-fair Random** 本身已是相当可靠的 baseline。
   </div>
 </div>
 
 ### Learning Curves
 
 <div class="lang-en" markdown="1">
-Select a setting and workload below to inspect the mix-weighted **Total** or per-workload training reward curves across all seven settings (including multi-turn SWE).
+Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all eight settings (Settings 1–7 and multi-turn SWE).
 </div>
 
 <div class="lang-zh" markdown="1">
-点击图片下方的按钮可切换全部七组实验配置（含多轮 SWE）以及加权 **Total** 与各子任务的训练曲线。
+点击下方按钮可切换全部八组实验配置（Setting 1–7 与多轮 SWE）、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
   <div class="cc-frame">
-    <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=5" alt="Setting 1 — Total training reward">
+    <img id="se-fallback" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=5" alt="Setting 1 — Total training reward">
+    <svg id="se-svg" class="cc-single-img" viewBox="0 0 760 430" style="display:none;" role="img" aria-label="Interactive learning curves"></svg>
   </div>
   <div class="curve-controls">
     <div class="ctrl-row">
@@ -1085,6 +1084,7 @@ Select a setting and workload below to inspect the mix-weighted **Total** or per
         <button type="button" class="seg-btn" data-setting="s4">4</button>
         <button type="button" class="seg-btn" data-setting="s5">5</button>
         <button type="button" class="seg-btn" data-setting="s6">6</button>
+        <button type="button" class="seg-btn" data-setting="s7">7</button>
         <button type="button" class="seg-btn" data-setting="swe">SWE</button>
       </div>
     </div>
@@ -1092,14 +1092,31 @@ Select a setting and workload below to inspect the mix-weighted **Total** or per
       <span class="ctrl-label"><span class="lang-en">Workload</span><span class="lang-zh">任务</span></span>
       <div class="seg-group" id="se-tabs" role="tablist" aria-label="Select workload"></div>
     </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label"><span class="lang-en">X-axis</span><span class="lang-zh">横轴</span></span>
+      <div class="seg-group seg-xaxis" role="tablist" aria-label="Select x-axis alignment">
+        <button type="button" class="seg-btn active" data-xaxis="step"><span class="lang-en">Training steps</span><span class="lang-zh">训练步数</span></button>
+        <button type="button" class="seg-btn" data-xaxis="gen"><span class="lang-en">Generated rollouts</span><span class="lang-zh">相同生成量</span></button>
+        <button type="button" class="seg-btn" data-xaxis="time"><span class="lang-en">Wall-clock time</span><span class="lang-zh">相同耗时</span></button>
+      </div>
+    </div>
   </div>
   <div class="cc-caption">
-    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all settings (mean reward of trajectories finished every 50 steps).</span>
-    <span class="lang-zh"><strong>图 7.</strong> 全部实验配置的训练曲线（每 50 步内完成轨迹的平均 reward）。</span>
+    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all settings (50-step bins), aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
+    <span class="lang-zh"><strong>图 7.</strong> 全部实验配置的训练曲线（每 50 步均值），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
   </div>
   <div class="setting-insight">
     <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
     <span class="lang-zh" id="se-note-zh"><strong>Setting 1（基础混合，Qwen3-0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。</span>
+  </div>
+</div>
+
+<div class="takeaway-box">
+  <div class="lang-en" markdown="1">
+  **Takeaway 2 — Reducing staleness pays off far more than the cost of discarded rollouts.** Both global FIFO (0.423 mean) and Workload-fair FIFO (0.419) consistently lag behind fresher schedulers. Evicting ~25–30% of stale trajectories (~1.4× generation-to-training ratio) is a small price to pay: switch the x-axis above to **Generated rollouts** or **Wall-clock time**—even at matched generated rollouts (with fewer trainer updates), Ours still beats FIFO in all 6 settings (0.493 vs. 0.438 mean) and on multi-turn SWE (0.676 / 0.681 vs. 0.610), while reaching the same generation budget faster.
+  </div>
+  <div class="lang-zh" markdown="1">
+  **核心结论 2 — 降低 staleness 收益显著，丢弃过期 rollout 的代价远小于收益。** 全局 FIFO（均值 0.423）与 Workload-fair FIFO（0.419）均明显落后于优先训练新鲜样本的策略。即便淘汰约 25%–30% 的过期轨迹（生成/训练比约 1.4×），将上方横轴切到**相同生成量**或**相同耗时**可以看到：在相同生成量下（Ours 训练步数更少），Ours 仍在全部 6 个 setting 上高于 FIFO（均值 0.493 vs. 0.438），并在多轮 SWE 上保持领先（0.676 / 0.681 vs. 0.610），且完成相同生成预算耗时更短。
   </div>
 </div>
 
@@ -1176,6 +1193,24 @@ Across Settings 5 and 6, **FIFO** preserves exact proportionality (1.00) at the 
 在 Setting 5 与 Setting 6 上可以看到清晰的权衡：**FIFO** 保持了完全按比例（1.00），但代价是极高的 staleness（落后约 180–250 个版本）；**Workload-fair Random** 将 staleness 减半，但仍比 LIFO 旧 2–3 倍（103–130 对 26–65）；**Workload-fair LIFO** 最新鲜，但明显压低了慢轨迹的训练占比（仅 0.55–0.66）。**Ours** 拿到了与 LIFO 相当的新鲜度（33–65 个版本），同时把慢轨迹占比大幅拉回到 0.74（Setting 5）与 0.88（Setting 6）。
 </div>
 
+<div class="takeaway-box">
+  <div class="lang-en" markdown="1">
+  **Takeaway 3 — Clustering + Soft LIFO achieves much lower staleness while avoiding hard LIFO's instability.** Directly applying hard LIFO inside each workload (**Workload-fair LIFO**) starves slow trajectories (55%–66% retention) and can destabilize harder tasks (e.g., Search-QA in Setting 2). Combining within-workload clustering with Soft LIFO matches LIFO-level freshness (2–3× fresher than Workload-fair Random) while keeping training stable and reaching the highest overall mean (0.490).
+  </div>
+  <div class="lang-zh" markdown="1">
+  **核心结论 3 — 聚类 + Soft LIFO 兼具更低 staleness 与稳定性，而任务内直接硬 LIFO 容易不稳定。** 在每个 workload 内直接采用硬 LIFO（**Workload-fair LIFO**）会压低慢轨迹的训练占比（仅 55%–66%），并导致部分困难任务训练不稳定（如 Setting 2 的 Search-QA）。引入任务内聚类与 Soft LIFO 后，既能获得与 LIFO 相当的新鲜度（比 Workload-fair Random 新鲜 2–3×），又保持训练稳定并取得最高综合均值（0.490）。
+  </div>
+</div>
+
+<div class="takeaway-box">
+  <div class="lang-en" markdown="1">
+  **Takeaway 4 — Findings generalize across model scales, families, and domains.** Across three model scales (**0.6B, 2B, 4B**), two model families (**Qwen3** and **Qwen3.5**), and heterogeneous mixtures spanning math reasoning, search, games, web navigation, and multi-turn **SWE** (0.657 / 0.678 vs. 0.525 for FIFO), the same scheduler ranking holds consistently.
+  </div>
+  <div class="lang-zh" markdown="1">
+  **核心结论 4 — 结论在不同模型规模、家族与任务域下均一致成立。** 在 **0.6B / 2B / 4B** 三个规模、**Qwen3 / Qwen3.5** 两个模型家族，以及覆盖数学推理、搜索、博弈、网页交互与多轮 **SWE**（0.657 / 0.678 vs. FIFO 0.525）的多域混合配置中，各调度策略的相对规律保持一致。
+  </div>
+</div>
+
 ## Citing Us
 
 <div class="lang-en" markdown="1">
@@ -1212,7 +1247,10 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
   (function () {
     var root = document.getElementById("markdown-content") || document.body;
     var buttons = document.querySelectorAll(".lang-btn[data-set-lang]");
-
+    var onLangChange = null;
+    function getLang() {
+      return root.getAttribute("data-lang") === "zh" ? "zh" : "en";
+    }
     function setLang(lang, persist) {
       if (lang !== "en" && lang !== "zh") lang = "en";
       root.setAttribute("data-lang", lang);
@@ -1231,14 +1269,13 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
       ) {
         window.MathJax.typesetPromise([root]).catch(function () {});
       }
+      if (typeof onLangChange === "function") onLangChange();
     }
-
     var params = new URLSearchParams(window.location.search);
     var urlLang = params.get("lang");
     var savedLang = null;
     try { savedLang = localStorage.getItem("fairness-async-rl-lang"); } catch (e) {}
     setLang(urlLang || savedLang || "en", false);
-
     var explorer = document.getElementById("setting-explorer");
     if (explorer) {
       var SETTINGS = {
@@ -1272,29 +1309,194 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           en: "<strong>Setting 6 (70% Slow Workloads, Qwen3.5-2B):</strong> Every workload-fair scheduler that avoids oldest-first beats FIFO; Workload-fair Random edges ahead slightly here.",
           zh: "<strong>Setting 6（慢任务占 70%，Qwen3.5-2B）：</strong> 所有避免 oldest-first 的 workload-fair 方法均显著高于 FIFO，此处 Workload-fair Random 略高。"
         },
+        s7: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
+          en: "<strong>Setting 7 (Base Mix, Qwen3.5-4B):</strong> Scaling to 4B preserves the ranking: Ours (0.734) and Workload-fair Random (0.731) stay well ahead of FIFO (0.616), and finish the 24k-group budget nearly an hour faster.",
+          zh: "<strong>Setting 7（基础混合，Qwen3.5-4B）：</strong> 扩展到 4B 后排序不变：Ours（0.734）与 Workload-fair Random（0.731）大幅领先 FIFO（0.616），且完成 24k 组生成预算比 FIFO 快近一小时。"
+        },
         swe: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
           en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-2B):</strong> Both runs of Ours open a wide lead over FIFO (0.657 / 0.678 vs. 0.525) across FrozenLake, Sokoban, and Countdown, while matching FIFO on SWE itself.",
           zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-2B）：</strong> Ours 两次独立 run 均大幅领先 FIFO（0.657 / 0.678 vs. 0.525），提升来自 FrozenLake、Sokoban 与 Countdown，SWE 单项与 FIFO 持平。"
         }
       };
+      var SERIES_STYLE = {
+        ours:    { label: "Ours",                 color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
+        ours1:   { label: "Ours (run 1)",         color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
+        ours2:   { label: "Ours (run 2)",         color: "#D45592", width: 2.0,  dash: "6 4",     op: 0.96, ours2: true },
+        wf_lifo: { label: "Workload-fair LIFO",   color: "#D4881C", width: 1.6,  dash: "",        op: 0.92 },
+        wf_rand: { label: "Workload-fair Random", color: "#2C6BA0", width: 1.6,  dash: "",        op: 0.92 },
+        fifo:    { label: "FIFO",                 color: "#4E4C52", width: 1.6,  dash: "",        op: 0.90 },
+        rand:    { label: "Random",               color: "#1C8C78", width: 1.55, dash: "6 3.5",   op: 0.92 },
+        wf_fifo: { label: "Workload-fair FIFO",   color: "#7E57A8", width: 1.55, dash: "2.5 3.5", op: 0.92 }
+      };
+      var DRAW_ORDER = ["wf_fifo", "rand", "fifo", "wf_rand", "wf_lifo", "ours2", "ours", "ours1"];
+      var LEGEND_ORDER = ["ours", "ours1", "ours2", "wf_lifo", "wf_rand", "fifo", "rand", "wf_fifo"];
       var curS = "s1";
       var curW = 0;
-      var seImg = document.getElementById("se-img");
+      var curX = "step";
+      var curveData = null;
+      var seFallback = document.getElementById("se-fallback");
+      var seSvg = document.getElementById("se-svg");
       var seTabs = document.getElementById("se-tabs");
       var seNoteEn = document.getElementById("se-note-en");
       var seNoteZh = document.getElementById("se-note-zh");
       var sBtns = explorer.querySelectorAll(".seg-setting .seg-btn");
-
+      var xBtns = explorer.querySelectorAll(".seg-xaxis .seg-btn");
+      function niceStep(maxVal, targetTicks) {
+        var candidates = [10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100];
+        for (var i = 0; i < candidates.length; i++) {
+          if (Math.ceil(maxVal / candidates[i]) <= targetTicks) return candidates[i];
+        }
+        return 100;
+      }
+      function niceYMax(maxY) {
+        if (maxY <= 0.36) return 0.40;
+        if (maxY <= 0.56) return 0.60;
+        if (maxY <= 0.76) return 0.80;
+        return 1.00;
+      }
+      function renderChart() {
+        if (!curveData || !curveData[curS]) return;
+        var ds = curveData[curS];
+        var lang = getLang();
+        var xIdx = curX === "step" ? 0 : (curX === "gen" ? 1 : 2);
+        var yIdx = 3 + curW;
+        var isSwe = curS === "swe";
+        var keys = Object.keys(ds.series);
+        var filtered = {};
+        var maxY = 0.0;
+        var maxXRaw = 0.0;
+        keys.forEach(function (k) {
+          var pts = [];
+          ds.series[k].forEach(function (row) {
+            var xv = row[xIdx];
+            var yv = row[yIdx];
+            if (xv == null || yv == null) return;
+            if (curX === "step" && xv > ds.max_step) return;
+            pts.push([xv, yv]);
+            if (yv > maxY) maxY = yv;
+            if (xv > maxXRaw) maxXRaw = xv;
+          });
+          filtered[k] = pts;
+        });
+        var xMax, xTicks, xFmt, xLabel;
+        if (curX === "step") {
+          xMax = ds.max_step;
+          var st = xMax / 4;
+          xTicks = [0, st, st * 2, st * 3, xMax];
+          xFmt = function (v) { return v.toLocaleString("en-US"); };
+          xLabel = lang === "zh" ? "训练步数" : "Training step";
+        } else if (curX === "gen") {
+          xMax = ds.max_gen_k;
+          var gt = xMax / 4;
+          xTicks = [0, gt, gt * 2, gt * 3, xMax];
+          xFmt = function (v) { return v === 0 ? "0" : (v + "k"); };
+          xLabel = lang === "zh" ? "生成 prompt 组数（每组 8 条轨迹）" : "Generated prompt groups (×8 trajectories)";
+        } else {
+          var dt = niceStep(maxXRaw, 6);
+          xMax = Math.ceil(maxXRaw / dt) * dt;
+          xTicks = [];
+          for (var t = 0; t <= xMax + 0.01; t += dt) xTicks.push(t);
+          xFmt = function (v) { return String(v); };
+          xLabel = lang === "zh" ? "运行时间（分钟）" : "Wall-clock time (min)";
+        }
+        var yMax = niceYMax(maxY);
+        var yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
+        var px0 = 58, px1 = 736, py0 = 382, py1 = 92;
+        var mapX = function (v) { return px0 + (v / xMax) * (px1 - px0); };
+        var mapY = function (v) { return py0 - (v / yMax) * (py0 - py1); };
+        var tabName = ds.tabs[curW] || "Total";
+        var subName = tabName === "Total"
+          ? (lang === "zh" ? "Total（按混合比例加权）" : "Total (weighted by the mix)")
+          : tabName;
+        var titleStr = (lang === "zh" ? ds.title_zh : ds.title_en) + " · " + subName;
+        var yLabel = lang === "zh" ? "训练 reward" : "Training reward";
+        var out = [];
+        out.push('<defs><linearGradient id="oursWashDyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B8005F" stop-opacity="0.09"/><stop offset="100%" stop-color="#B8005F" stop-opacity="0.00"/></linearGradient></defs>');
+        out.push('<rect width="760" height="430" fill="#ffffff"/>');
+        out.push('<text x="58" y="27" font-size="15" font-weight="600" fill="#1b191b" font-family="\'Source Serif 4\', Georgia, serif">' + titleStr + '</text>');
+        // Legend
+        var legKeys = LEGEND_ORDER.filter(function (k) { return keys.indexOf(k) !== -1; });
+        if (isSwe) {
+          var swePos = { ours1: [58, 48], ours2: [176, 48], fifo: [294, 48] };
+          legKeys.forEach(function (k) {
+            var st = SERIES_STYLE[k], pos = swePos[k];
+            if (!pos) return;
+            var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
+            var fw = st.ours ? ' font-weight="600"' : '';
+            var tc = (st.ours || st.ours2) ? '#B8005F' : '#3a373c';
+            out.push('<line x1="' + pos[0] + '" x2="' + (pos[0] + 20) + '" y1="' + pos[1] + '" y2="' + pos[1] + '" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linecap="round"' + dash + '/>');
+            out.push('<text x="' + (pos[0] + 26) + '" y="' + (pos[1] + 4) + '" font-size="12"' + fw + ' fill="' + tc + '" font-family="\'Source Serif 4\', Georgia, serif">' + st.label + '</text>');
+          });
+        } else {
+          var cols = [58, 132, 292];
+          legKeys.forEach(function (k, idx) {
+            var st = SERIES_STYLE[k];
+            var lx = cols[idx % 3];
+            var ly = idx < 3 ? 48 : 66;
+            var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
+            var fw = st.ours ? ' font-weight="600"' : '';
+            var tc = st.ours ? '#B8005F' : '#3a373c';
+            out.push('<line x1="' + lx + '" x2="' + (lx + 20) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linecap="round"' + dash + '/>');
+            out.push('<text x="' + (lx + 26) + '" y="' + (ly + 4) + '" font-size="12"' + fw + ' fill="' + tc + '" font-family="\'Source Serif 4\', Georgia, serif">' + st.label + '</text>');
+          });
+        }
+        // Grid & Y ticks
+        yTicks.forEach(function (v, i) {
+          var y = mapY(v).toFixed(1);
+          if (i === 0) {
+            out.push('<line x1="' + px0 + '" x2="' + px1 + '" y1="' + y + '" y2="' + y + '" stroke="#3a373c" stroke-width="1.05"/>');
+          } else {
+            out.push('<line x1="' + px0 + '" x2="' + px1 + '" y1="' + y + '" y2="' + y + '" stroke="#eceae6" stroke-width="0.9" stroke-dasharray="2 3"/>');
+          }
+          out.push('<text x="' + (px0 - 8) + '" y="' + (mapY(v) + 4).toFixed(1) + '" font-size="11.5" fill="#6b686c" text-anchor="end" font-family="\'Source Serif 4\', Georgia, serif">' + v.toFixed(2) + '</text>');
+        });
+        // X ticks
+        xTicks.forEach(function (v) {
+          var x = mapX(v).toFixed(1);
+          out.push('<line x1="' + x + '" x2="' + x + '" y1="' + py0 + '" y2="' + (py0 + 4.5) + '" stroke="#8a878c" stroke-width="0.9"/>');
+          out.push('<text x="' + x + '" y="' + (py0 + 19) + '" font-size="11.5" fill="#6b686c" text-anchor="middle" font-family="\'Source Serif 4\', Georgia, serif">' + xFmt(v) + '</text>');
+        });
+        out.push('<text x="' + ((px0 + px1) / 2).toFixed(1) + '" y="' + (py0 + 38) + '" font-size="12" fill="#59565a" text-anchor="middle" font-family="\'Source Serif 4\', Georgia, serif">' + xLabel + '</text>');
+        out.push('<text x="16" y="' + ((py0 + py1) / 2).toFixed(1) + '" font-size="12" fill="#59565a" text-anchor="middle" transform="rotate(-90 16 ' + ((py0 + py1) / 2).toFixed(1) + ')" font-family="\'Source Serif 4\', Georgia, serif">' + yLabel + '</text>');
+        // Soft wash under primary Ours curve
+        var primaryKey = filtered.ours ? "ours" : (filtered.ours1 ? "ours1" : null);
+        if (primaryKey && filtered[primaryKey].length > 1) {
+          var pp = filtered[primaryKey];
+          var dLine = "M" + pp.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
+          var areaD = dLine + " L" + mapX(pp[pp.length - 1][0]).toFixed(1) + "," + py0 + " L" + mapX(pp[0][0]).toFixed(1) + "," + py0 + " Z";
+          out.push('<path d="' + areaD + '" fill="url(#oursWashDyn)" stroke="none"/>');
+        }
+        // Curves
+        DRAW_ORDER.forEach(function (k) {
+          var pts = filtered[k];
+          if (!pts || pts.length < 2) return;
+          var st = SERIES_STYLE[k];
+          var d = "M" + pts.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
+          var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
+          out.push('<path d="' + d + '" fill="none" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linejoin="round" stroke-linecap="round"' + dash + ' opacity="' + st.op + '"/>');
+          if (st.ours || st.ours2) {
+            var last = pts[pts.length - 1];
+            var r = st.ours ? 3.8 : 3.2;
+            out.push('<circle cx="' + mapX(last[0]).toFixed(1) + '" cy="' + mapY(last[1]).toFixed(1) + '" r="' + r + '" fill="' + st.color + '" stroke="#ffffff" stroke-width="1.4"/>');
+          }
+        });
+        seSvg.innerHTML = out.join("");
+        seSvg.setAttribute("aria-label", titleStr);
+        seSvg.style.display = "block";
+        if (seFallback) seFallback.style.display = "none";
+      }
       function renderExplorer() {
         var cfg = SETTINGS[curS];
         if (curW >= cfg.tabs.length) curW = 0;
-        seImg.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=5";
-        seImg.alt = curS.toUpperCase() + " — " + cfg.tabs[curW] + " training reward";
         seNoteEn.innerHTML = cfg.en;
         seNoteZh.innerHTML = cfg.zh;
         sBtns.forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-setting") === curS);
+        });
+        xBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-xaxis") === curX);
         });
         seTabs.innerHTML = "";
         cfg.tabs.forEach(function (label, idx) {
@@ -1308,8 +1510,12 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           });
           seTabs.appendChild(b);
         });
+        if (curveData) {
+          renderChart();
+        } else if (seFallback && curS !== "s7") {
+          seFallback.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=5";
+        }
       }
-
       sBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           curS = b.getAttribute("data-setting");
@@ -1317,9 +1523,26 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           renderExplorer();
         });
       });
+      xBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          curX = b.getAttribute("data-xaxis");
+          renderExplorer();
+        });
+      });
+      onLangChange = function () {
+        if (curveData) renderChart();
+      };
       renderExplorer();
+      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=1")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data) {
+            curveData = data;
+            renderChart();
+          }
+        })
+        .catch(function () {});
     }
-
     buttons.forEach(function (btn) {
       btn.addEventListener("click", function () {
         setLang(btn.getAttribute("data-set-lang"), true);
