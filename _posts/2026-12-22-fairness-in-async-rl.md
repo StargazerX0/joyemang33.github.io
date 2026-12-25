@@ -948,6 +948,36 @@ Select a setting and workload below to inspect the mix-weighted **Total** or per
   </div>
 </div>
 
+### Staleness Curves
+
+<div class="curve-explorer" id="stale-explorer">
+  <div class="cc-frame">
+    <img id="st-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/stale-s1.svg?v=1" alt="Setting 1 — average staleness of trained trajectories">
+  </div>
+  <div class="curve-controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label"><span class="lang-en">Setting</span><span class="lang-zh">配置</span></span>
+      <div class="seg-group seg-setting" role="tablist" aria-label="Select experimental setting">
+        <button type="button" class="seg-btn active" data-setting="s1">1</button>
+        <button type="button" class="seg-btn" data-setting="s2">2</button>
+        <button type="button" class="seg-btn" data-setting="s3">3</button>
+        <button type="button" class="seg-btn" data-setting="s4">4</button>
+        <button type="button" class="seg-btn" data-setting="s5">5</button>
+        <button type="button" class="seg-btn" data-setting="s6">6</button>
+        <button type="button" class="seg-btn" data-setting="swe">SWE</button>
+      </div>
+    </div>
+  </div>
+  <div class="cc-caption">
+    <span class="lang-en"><strong>Figure 8.</strong> Average staleness of the trajectories used for training (mean over every 50 steps).</span>
+    <span class="lang-zh"><strong>图 8.</strong> 用于训练的轨迹的平均 staleness（每 50 步取平均）。</span>
+  </div>
+  <div class="setting-insight">
+    <span class="lang-en">FIFO trains on data sitting right at the eviction cap (about 255 versions old; 511 in Setting 4), and quotas alone (Workload-fair FIFO) barely change that. Random sampling roughly halves the staleness. Ours stays close to Workload-fair LIFO: 40–90 versions in Settings 1–6 and about 16 in the SWE setting.</span>
+    <span class="lang-zh">FIFO 训练到的数据就贴在淘汰上限附近（约 255 个版本，Setting 4 为 511），只加配额（Workload-fair FIFO）几乎不改变这一点；随机采样大约把 staleness 减半。我们的方法与 Workload-fair LIFO 接近：Setting 1 到 6 为 40 到 90 个版本，SWE 配置约为 16 个版本。</span>
+  </div>
+</div>
+
 ## Citing Us
 
 <div class="lang-en" markdown="1">
@@ -1081,6 +1111,20 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         });
       });
       renderExplorer();
+    }
+
+    var staleEx = document.getElementById("stale-explorer");
+    if (staleEx) {
+      var stImg = document.getElementById("st-img");
+      var stBtns = staleEx.querySelectorAll(".seg-setting .seg-btn");
+      stBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var s = b.getAttribute("data-setting");
+          stImg.src = "/assets/img/blog/fairness-async-rl/stale-" + s + ".svg?v=1";
+          stImg.alt = (s === "swe" ? "SWE" : "Setting " + s.slice(1)) + " — average staleness of trained trajectories";
+          stBtns.forEach(function (x) { x.classList.toggle("active", x === b); });
+        });
+      });
     }
 
     buttons.forEach(function (btn) {
