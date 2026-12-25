@@ -114,7 +114,7 @@ toc:
   }
   .exp-table tr.row-summary td {
     background: rgba(127, 127, 127, 0.05);
-    font-weight: 400;
+    font-weight: inherit;
     color: inherit;
   }
   .exp-table tr.row-summary td:first-child {
