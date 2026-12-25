@@ -423,12 +423,23 @@ toc:
       -webkit-overflow-scrolling: touch;
     }
     .exp-table {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
     }
     .exp-table th,
     .exp-table td,
     .exp-table thead th {
-      padding: 0.38rem 0.34rem;
+      font-size: 0.74rem;
+      padding: 0.36rem 0.3rem;
+    }
+    .exp-table th:first-child,
+    .exp-table td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: var(--global-bg-color, #fdfbf7);
+    }
+    .exp-table tr.row-summary td:first-child {
+      background: #f5f3ef;
     }
     .exp-table-caption,
     .cc-caption {
@@ -438,12 +449,20 @@ toc:
       padding: 0.75rem 0.85rem;
     }
     .cc-frame {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 0.3rem;
+      overflow-x: hidden;
+      padding: 0.25rem 0.15rem;
     }
     .cc-single-img {
-      min-width: 560px;
+      min-width: 0;
+      width: 100%;
+    }
+    .fig-pair-legend {
+      gap: 0.35rem 0.85rem;
+      padding: 0.45rem 0.5rem;
+      font-size: 0.78rem;
+    }
+    .fig-pair-legend .leg-sep {
+      display: none;
     }
     .ctrl-row {
       gap: 0.35rem;
@@ -460,9 +479,12 @@ toc:
       font-size: 0.9rem;
     }
     #markdown-content mjx-container[display="true"] {
+      font-size: 84%;
       max-width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
+      padding-bottom: 0.15rem;
+      -webkit-overflow-scrolling: touch;
     }
   }
 </style>
@@ -834,11 +856,12 @@ At each step, our scheduler builds a training batch in four steps:
 </div>
 
 $$
+\begin{gathered}
 \mathcal{L}(y)
 = -A\bigl(\log \pi_\theta(y) - \mathbb{E}_{\mu}[\log \pi_\theta]\bigr)
-+ \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta),
-\qquad
++ \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta), \\[4pt]
 \beta_a = \begin{cases} 0.3 / \sqrt{a}, & a \ge 1, \\ 0, & a = 0. \end{cases}
+\end{gathered}
 $$
 
 <div class="lang-en" markdown="1">
@@ -1097,8 +1120,10 @@ To diagnose how each scheduler trades off **data freshness** against **within-wo
   <span class="leg-item"><span class="leg-line" style="color:#2C6BA0;"></span>Workload-fair Random</span>
   <span class="leg-item"><span class="leg-line" style="color:#4E4C52;"></span>FIFO</span>
   <span class="leg-sep" aria-hidden="true">|</span>
-  <span class="leg-item leg-shape">● S5</span>
-  <span class="leg-item leg-shape">◆ S6</span>
+  <span style="display:inline-flex;align-items:center;gap:0.9rem;white-space:nowrap;">
+    <span class="leg-item leg-shape">● S5</span>
+    <span class="leg-item leg-shape">◆ S6</span>
+  </span>
 </div>
 <div class="fairness-fig-pair">
   <figure class="fairness-figure">

@@ -395,6 +395,11 @@ social: true # includes social icons at the bottom of the page
     grid-template-columns: 1fr;
     gap: 0.75rem;
   }
+
+  .featured-paper-meta span,
+  .about-featured-publications a.featured-award-link {
+    white-space: normal !important;
+  }
 }
 
 .post article a {
