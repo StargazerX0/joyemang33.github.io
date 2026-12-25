@@ -73,6 +73,32 @@ toc:
     font-size: 0.88rem;
     color: var(--global-text-color-light, #666);
   }
+  .fairness-fig-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 1.45rem;
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .fairness-fig-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+  .fairness-fig-pair .fairness-figure {
+    margin: 0;
+  }
+  .fairness-fig-pair .fairness-figure img {
+    width: 100%;
+    border-radius: 10px;
+    padding: 0.35rem 0.2rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  }
+  .fairness-fig-pair .fairness-figure figcaption {
+    margin-top: 0.55rem;
+    font-size: 0.84rem;
+    line-height: 1.48;
+  }
   .exp-table-card {
     width: 95%;
     margin: 1.25rem auto 1.55rem;
@@ -951,13 +977,22 @@ To diagnose how each scheduler trades off **data freshness** against **within-wo
 为了进一步看清不同 scheduler 在**数据新鲜度**与**workload 内公平性**之间的权衡，我们将每个 workload 已完成的轨迹按返回时间均分为快、中、慢三段，统计被训练样本的平均 staleness（相隔的模型版本数），以及最慢三分之一样本的“训练占比 / 到达占比”（1.00 表示完全按比例）。
 </div>
 
-<figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig8-staleness-fairness.svg" alt="Left: Trained staleness across fast, middle, and slow thirds in Setting 5. Right: Mean trained staleness versus slowest-third trained-to-arrived ratio across Settings 5 and 6.">
-  <figcaption>
-    <span class="lang-en"><strong>Figure 8.</strong> Left: trained staleness across speed terciles in Setting 5 (Qwen3.5-2B). Right: freshness–fairness trade-off across Settings 5 and 6; Ours matches LIFO's freshness while recovering much of the slow-trajectory share lost by hard LIFO.</span>
-    <span class="lang-zh"><strong>图 8.</strong> 左：Setting 5（Qwen3.5-2B）中快/中/慢三段样本被训练时的平均 staleness；右：Setting 5 与 Setting 6 的新鲜度–公平性权衡，Ours 在保持与 LIFO 相当的新鲜度的同时显著挽回了慢轨迹占比。</span>
-  </figcaption>
-</figure>
+<div class="fairness-fig-pair">
+  <figure class="fairness-figure">
+    <img src="/assets/img/blog/fairness-async-rl/fig8a-staleness-tercile.svg" alt="Trained staleness across fast, middle, and slow speed terciles in Setting 5.">
+    <figcaption>
+      <span class="lang-en"><strong>Figure 8.</strong> Trained staleness across return-speed terciles in Setting 5 (Qwen3.5-2B).</span>
+      <span class="lang-zh"><strong>图 8.</strong> Setting 5（Qwen3.5-2B）快、中、慢三段轨迹被训练时的平均 staleness。</span>
+    </figcaption>
+  </figure>
+  <figure class="fairness-figure">
+    <img src="/assets/img/blog/fairness-async-rl/fig8b-freshness-fairness.svg" alt="Freshness versus slow-trajectory fairness trade-off across Settings 5 and 6.">
+    <figcaption>
+      <span class="lang-en"><strong>Figure 9.</strong> Freshness–fairness trade-off across Settings 5 and 6; Ours matches LIFO's freshness while recovering slow-trajectory share.</span>
+      <span class="lang-zh"><strong>图 9.</strong> Setting 5 与 6 的新鲜度–公平性权衡：Ours 保持与 LIFO 相当的新鲜度，同时显著挽回慢轨迹占比。</span>
+    </figcaption>
+  </figure>
+</div>
 
 <div class="metric-strip" aria-label="Setting 5 freshness and slow-trajectory retention">
   <div class="metric-box accent">
@@ -986,112 +1021,13 @@ To diagnose how each scheduler trades off **data freshness** against **within-wo
   </div>
 </div>
 
-<div class="exp-table-card">
-  <table class="exp-table">
-    <thead>
-      <tr>
-        <th class="nowrap">Setting</th>
-        <th class="nowrap">Scheduler</th>
-        <th class="num">Slow third<br>(trained / arrived)</th>
-        <th class="num">Trained staleness<br>(fast / mid / slow)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="nowrap">1</td>
-        <td class="nowrap">FIFO</td>
-        <td class="num">1.00</td>
-        <td class="num">227 / 216 / 186</td>
-      </tr>
-      <tr>
-        <td class="nowrap">1</td>
-        <td class="nowrap">Workload-fair Random</td>
-        <td class="num">0.79</td>
-        <td class="num">135 / 156 / 152</td>
-      </tr>
-      <tr>
-        <td class="nowrap">1</td>
-        <td class="nowrap col-ours"><strong>Ours</strong></td>
-        <td class="num col-ours"><strong>0.76</strong></td>
-        <td class="num col-ours"><strong>109 / 126 / 120</strong></td>
-      </tr>
-      <tr>
-        <td class="nowrap">1</td>
-        <td class="nowrap">Workload-fair LIFO</td>
-        <td class="num">0.64</td>
-        <td class="num">94 / 122 / 118</td>
-      </tr>
-      <tr class="midrule">
-        <td class="nowrap">5</td>
-        <td class="nowrap">FIFO</td>
-        <td class="num">1.00</td>
-        <td class="num">251 / 239 / 186</td>
-      </tr>
-      <tr>
-        <td class="nowrap">5</td>
-        <td class="nowrap">Workload-fair Random</td>
-        <td class="num">0.96</td>
-        <td class="num">114 / 130 / 125</td>
-      </tr>
-      <tr>
-        <td class="nowrap">5</td>
-        <td class="nowrap col-ours"><strong>Ours</strong></td>
-        <td class="num col-ours"><strong>0.74</strong></td>
-        <td class="num col-ours"><strong>36 / 58 / 65</strong></td>
-      </tr>
-      <tr>
-        <td class="nowrap">5</td>
-        <td class="nowrap">Workload-fair LIFO</td>
-        <td class="num">0.55</td>
-        <td class="num">33 / 55 / 65</td>
-      </tr>
-      <tr class="midrule">
-        <td class="nowrap">6</td>
-        <td class="nowrap">FIFO</td>
-        <td class="num">1.00</td>
-        <td class="num">242 / 248 / 180</td>
-      </tr>
-      <tr>
-        <td class="nowrap">6</td>
-        <td class="nowrap">Workload-fair Random</td>
-        <td class="num">0.98</td>
-        <td class="num">103 / 121 / 110</td>
-      </tr>
-      <tr>
-        <td class="nowrap">6</td>
-        <td class="nowrap col-ours"><strong>Ours</strong></td>
-        <td class="num col-ours"><strong>0.88</strong></td>
-        <td class="num col-ours"><strong>33 / 53 / 62</strong></td>
-      </tr>
-      <tr>
-        <td class="nowrap">6</td>
-        <td class="nowrap">Workload-fair LIFO</td>
-        <td class="num">0.66</td>
-        <td class="num">26 / 47 / 58</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 3.</strong> Within-workload slow-trajectory representation and mean trained staleness across Settings 1, 5, and 6.</span>
-    <span class="lang-zh"><strong>表 3.</strong> Setting 1、5、6 的组内慢轨迹训练占比（相对到达占比）与快/中/慢三段平均训练 staleness。</span>
-  </p>
-</div>
-
 <div class="lang-en" markdown="1">
-Across all three settings, **FIFO** preserves exact proportionality (1.00) at the cost of extreme staleness (~180–250 versions behind), while **Workload-fair Random** halves staleness but remains 2–3× staler than LIFO at 2B scale (103–130 vs. 26–65 versions). **Workload-fair LIFO** minimizes staleness but systematically under-trains slow trajectories (0.55–0.66 of arrival share). **Ours** captures LIFO-level freshness (33–65 versions at 2B) while substantially narrowing the slow-trajectory bias (0.74 in Setting 5; 0.88 in Setting 6).
+Across Settings 5 and 6, **FIFO** preserves exact proportionality (1.00) at the cost of extreme staleness (~180–250 versions behind), while **Workload-fair Random** halves staleness but remains 2–3× staler than LIFO (103–130 vs. 26–65 versions). **Workload-fair LIFO** minimizes staleness but systematically under-trains slow trajectories (0.55–0.66 of arrival share). **Ours** captures LIFO-level freshness (33–65 versions) while substantially narrowing the slow-trajectory bias (0.74 in Setting 5; 0.88 in Setting 6).
 </div>
 
 <div class="lang-zh" markdown="1">
-在三组 setting 上可以看到清晰的权衡：**FIFO** 保持了完全按比例（1.00），但代价是极高的 staleness（落后约 180–250 个版本）；**Workload-fair Random** 将 staleness 减半，但在 2B 规模下仍比 LIFO 旧 2–3 倍（103–130 对 26–65）；**Workload-fair LIFO** 最新鲜，但明显压低了慢轨迹的训练占比（仅 0.55–0.66）。**Ours** 在 2B 上拿到了与 LIFO 相当的新鲜度（33–65 个版本），同时把慢轨迹占比大幅拉回到 0.74（Setting 5）与 0.88（Setting 6）。
+在 Setting 5 与 Setting 6 上可以看到清晰的权衡：**FIFO** 保持了完全按比例（1.00），但代价是极高的 staleness（落后约 180–250 个版本）；**Workload-fair Random** 将 staleness 减半，但仍比 LIFO 旧 2–3 倍（103–130 对 26–65）；**Workload-fair LIFO** 最新鲜，但明显压低了慢轨迹的训练占比（仅 0.55–0.66）。**Ours** 拿到了与 LIFO 相当的新鲜度（33–65 个版本），同时把慢轨迹占比大幅拉回到 0.74（Setting 5）与 0.88（Setting 6）。
 </div>
-
-## References
-
-<ol class="ref-list">
-  <li>Martin Marek and Max Ryabinin (2026). <em>Score Centering Stabilizes Off-policy Reinforcement Learning</em>. <a href="https://arxiv.org/abs/2609.20807">arXiv:2609.20807</a>.</li>
-  <li>Chenliang Li, Neiwen Ling, Zijun Wei, and Alfredo Garcia (2026). <em>Where Does Staleness Accumulate? Pool Aware Effective Staleness Control for Asynchronous RL in LLM Post-Training</em>. <a href="https://arxiv.org/abs/2609.36830">arXiv:2609.36830</a>.</li>
-  <li>Yihua Zhang (2026). <em>Score Function Centering: Why a Stale Rollout Does Not Have to Be Importance Sampled</em>. <a href="https://normaluhr.github.io/en/p/score-function-centering-kl/">Blog post</a>.</li>
-</ol>
 
 ## Citing Us
 
@@ -1115,6 +1051,14 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
 ```
 
 </div>
+
+## References
+
+<ol class="ref-list">
+  <li>Martin Marek and Max Ryabinin (2026). <em>Score Centering Stabilizes Off-policy Reinforcement Learning</em>. <a href="https://arxiv.org/abs/2609.20807">arXiv:2609.20807</a>.</li>
+  <li>Chenliang Li, Neiwen Ling, Zijun Wei, and Alfredo Garcia (2026). <em>Where Does Staleness Accumulate? Pool Aware Effective Staleness Control for Asynchronous RL in LLM Post-Training</em>. <a href="https://arxiv.org/abs/2609.36830">arXiv:2609.36830</a>.</li>
+  <li>Yihua Zhang (2026). <em>Score Function Centering: Why a Stale Rollout Does Not Have to Be Importance Sampled</em>. <a href="https://normaluhr.github.io/en/p/score-function-centering-kl/">Blog post</a>.</li>
+</ol>
 
 <script>
   (function () {
