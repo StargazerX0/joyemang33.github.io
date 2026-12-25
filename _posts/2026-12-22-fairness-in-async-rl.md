@@ -374,7 +374,6 @@ toc:
     color: var(--global-text-color-light, #666);
     margin-top: 0.6rem;
   }
-  }
   .wip-callout {
     padding: 0.9rem 1.15rem;
     border-left: 3.5px solid #B8005F;
@@ -460,6 +459,7 @@ toc:
       overflow-x: auto;
       overflow-y: hidden;
     }
+  }
 </style>
 
 <div class="lang-pill-group" role="group" aria-label="Language switcher">
