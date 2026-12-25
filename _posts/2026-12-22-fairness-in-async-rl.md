@@ -846,8 +846,6 @@ At each step, our scheduler builds a training batch in four steps:
 
 ## Experiments
 
-### Setup
-
 <div class="lang-en" markdown="1">
 **Training algorithm & hyperparameters.** We train with GRPO-style group-centered policy gradients using [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/) toward the sampler policy. For a token $$y$$ with staleness $$a$$, the per-token loss is:
 </div>
@@ -1050,16 +1048,16 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  - **Between-workload fairness + avoiding stale data drives most of the gain.** Global FIFO consistently trails across mixed workloads (0.423 mean), and adding quotas while keeping oldest-first inside each workload (**Workload-fair FIFO**, 0.419) still fails.
-  - **Best overall mean (0.490) and decisive win with multi-turn SWE (0.657 / 0.678 vs. 0.525).** Ours ranks first or second in 5 of 6 settings and never falls below FIFO.
-  - **Freshness without starving slow trajectories.** While the mean score margin over Workload-fair Random is modest (+0.013), Ours trains on **2–3× fresher data** while avoiding the slow-trajectory starvation of hard LIFO (see Staleness & Within-Workload Fairness below).
-  - **The ranking holds on a larger model.** On Qwen3.5-4B (Setting 7), Ours reaches 0.734 against 0.616 for FIFO, level with Workload-fair Random (0.731) and ahead of Workload-fair LIFO (0.684).
+  - **Reducing staleness pays off far more than the cost of discarded rollouts.** Both global FIFO (0.423 mean) and Workload-fair FIFO (0.419) consistently lag behind fresher schedulers. Evicting ~25–30% of stale trajectories (~1.4× generation-to-training ratio) is a small price to pay: even at **matched generated rollouts** (with fewer trainer updates), Ours still beats FIFO in all 6 settings (0.493 vs. 0.438 mean) and on multi-turn SWE (0.676 / 0.681 vs. 0.610).
+  - **Between-workload fairness drives a large gain, making Workload-fair Random a strong baseline.** Adding per-workload quotas raises Random from 0.438 to 0.477 mean across Settings 1–6 (and reaches 0.731 on Setting 7); across many mixtures, **Workload-fair Random** is already competitive without any within-workload scheduling.
+  - **Clustering + Soft LIFO achieves much lower staleness while avoiding hard LIFO's instability.** Directly applying hard LIFO inside each workload (**Workload-fair LIFO**) starves slow trajectories and can destabilize harder tasks (e.g., Search-QA in Setting 2). Combining within-workload clustering with Soft LIFO matches LIFO-level freshness (2–3× fresher than Workload-fair Random; see below) while keeping training stable and reaching the highest overall mean (0.490).
+  - **Findings generalize across model scales, families, and domains.** The same pattern holds across three scales (**0.6B, 2B, 4B**), two model families (**Qwen3** and **Qwen3.5**), and heterogeneous mixtures spanning math reasoning, search, games, web navigation, and multi-turn **SWE** (0.657 / 0.678 vs. 0.525 for FIFO).
   </div>
   <div class="lang-zh" markdown="1">
-  - **核心收益来自“跨任务公平 + 避免训练过旧样本”。** 全局 FIFO 在多任务混训中明显吃亏（均值 0.423），而只加配额、组内仍先训最旧样本（**Workload-fair FIFO**，0.419）同样没有帮助。
-  - **综合均值最高（0.490），并在多轮 SWE 混训中大幅领先（0.657 / 0.678 vs. 0.525）。** 在 6 个 setting 中的 5 个位列第一或第二，且所有场景均不低于 FIFO。
-  - **兼顾新鲜度与慢轨迹公平性。** 相比 Workload-fair Random，Ours 在略高均分之外带来了 **2–3× 更高的数据新鲜度**，同时避免了硬 LIFO 饿死慢轨迹的问题（见下文 Staleness 与组内公平性分析）。
-  - **换成更大的模型，排序不变。** 在 Qwen3.5-4B（Setting 7）上，Ours 达到 0.734，FIFO 为 0.616；与 Workload-fair Random（0.731）持平，高于 Workload-fair LIFO（0.684）。
+  - **降低 staleness 收益显著，丢弃过期 rollout 的代价远小于收益。** 全局 FIFO（均值 0.423）与 Workload-fair FIFO（0.419）均明显落后于优先训练新鲜样本的策略。即便淘汰约 25%–30% 的过期轨迹（生成/训练比约 1.4×），在**相同生成量**下（Ours 训练步数更少），Ours 仍在全部 6 个 setting 上高于 FIFO（均值 0.493 vs. 0.438），并在多轮 SWE 上保持领先（0.676 / 0.681 vs. 0.610）。
+  - **跨任务公平（Workload Fairness）带来明显提升，配合随机采样已足够强。** 加入按 workload 分配配额后，Random 在 Setting 1–6 的均值由 0.438 提升至 0.477（Setting 7 达 0.731）；在许多混合配置下，**Workload-fair Random** 本身已是相当可靠的 baseline。
+  - **聚类 + Soft LIFO 兼具更低 staleness 与稳定性，而任务内直接硬 LIFO 容易不稳定。** 在每个 workload 内直接采用硬 LIFO（**Workload-fair LIFO**）会压低慢轨迹的训练占比，并导致部分困难任务训练不稳定（如 Setting 2 的 Search-QA）。引入任务内聚类与 Soft LIFO 后，既能获得与 LIFO 相当的新鲜度（比 Workload-fair Random 新鲜 2–3×，见下文），又保持训练稳定并取得最高综合均值（0.490）。
+  - **结论在不同模型规模、家族与任务域下均成立。** 上述规律在 **0.6B / 2B / 4B** 三个规模、**Qwen3 / Qwen3.5** 两个模型家族，以及覆盖数学推理、搜索、博弈、网页交互与多轮 **SWE**（0.657 / 0.678 vs. FIFO 0.525）的多域混合配置中均得到验证。
   </div>
 </div>
 
