@@ -169,6 +169,13 @@ toc:
     padding: 0.45rem 0.45rem;
     vertical-align: middle;
     text-align: left;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--global-text-color, #1b191b);
+  }
+  .exp-table td strong {
+    font-weight: 700;
+    color: var(--global-text-color, #1b191b);
   }
   .exp-table thead th {
     border-bottom: 1px solid var(--global-text-color, #1b191b);
@@ -185,8 +192,8 @@ toc:
   }
   .exp-table tr.row-summary td {
     background: rgba(127, 127, 127, 0.05);
-    font-weight: inherit;
-    color: inherit;
+    font-weight: 400;
+    color: var(--global-text-color, #1b191b);
   }
   .exp-table tr.row-summary td:first-child {
     font-weight: 600;
@@ -210,8 +217,6 @@ toc:
   }
   .exp-table tr.row-summary td.col-ours {
     background: rgba(184, 0, 95, 0.09);
-    color: #B8005F;
-    font-weight: 700;
   }
   .exp-table .muted-note {
     color: var(--global-text-color-light, #666);
@@ -888,15 +893,15 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
         <td class="nowrap">Qwen3.5-2B</td>
         <td>Search-QA 35% · FrozenLake 35% · Sokoban 20% · Countdown 10%</td>
       </tr>
-      <tr>
+      <tr class="midrule">
+        <td class="nowrap"><strong>7</strong></td>
+        <td class="nowrap">Qwen3.5-4B</td>
+        <td>Same as Setting 1</td>
+      </tr>
+      <tr class="midrule">
         <td class="nowrap"><strong>SWE</strong></td>
         <td class="nowrap">Qwen3.5-2B</td>
         <td>Setting 1 workloads 80% · multi-turn SWE-smith 20%</td>
-      </tr>
-      <tr class="midrule">
-        <td class="nowrap"><strong>4B</strong></td>
-        <td class="nowrap">Qwen3.5-4B</td>
-        <td>Same as Setting 1</td>
       </tr>
     </tbody>
   </table>
@@ -984,16 +989,16 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.572</td>
         <td class="num col-ours">0.593</td>
       </tr>
-      <tr class="midrule row-summary">
-        <td class="nowrap">Mean</td>
-        <td class="num">0.423</td>
-        <td class="num">0.438</td>
-        <td class="num">0.419</td>
-        <td class="num">0.477</td>
-        <td class="num">0.471</td>
-        <td class="num col-ours"><strong>0.490</strong></td>
+      <tr class="midrule">
+        <td class="nowrap">7</td>
+        <td class="num">0.616</td>
+        <td class="num">0.673</td>
+        <td class="num">—</td>
+        <td class="num">0.731</td>
+        <td class="num">0.684</td>
+        <td class="num col-ours"><strong>0.734</strong></td>
       </tr>
-      <tr class="midrule row-summary">
+      <tr class="midrule">
         <td class="nowrap">SWE (20%)</td>
         <td class="num">0.525</td>
         <td class="num">—</td>
@@ -1002,14 +1007,14 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">—</td>
         <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
       </tr>
-      <tr class="row-summary">
-        <td class="nowrap">4B</td>
-        <td class="num">0.616</td>
-        <td class="num">0.673</td>
-        <td class="num">—</td>
-        <td class="num">0.731</td>
-        <td class="num">0.684</td>
-        <td class="num col-ours"><strong>0.734</strong></td>
+      <tr class="midrule row-summary">
+        <td class="nowrap">Mean (1–6)</td>
+        <td class="num">0.423</td>
+        <td class="num">0.438</td>
+        <td class="num">0.419</td>
+        <td class="num">0.477</td>
+        <td class="num">0.471</td>
+        <td class="num col-ours"><strong>0.490</strong></td>
       </tr>
     </tbody>
   </table>
@@ -1024,13 +1029,13 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
   - **Between-workload fairness + avoiding stale data drives most of the gain.** Global FIFO consistently trails across mixed workloads (0.423 mean), and adding quotas while keeping oldest-first inside each workload (**Workload-fair FIFO**, 0.419) still fails.
   - **Best overall mean (0.490) and decisive win with multi-turn SWE (0.657 / 0.678 vs. 0.525).** Ours ranks first or second in 5 of 6 settings and never falls below FIFO.
   - **Freshness without starving slow trajectories.** While the mean score margin over Workload-fair Random is modest (+0.013), Ours trains on **2–3× fresher data** while avoiding the slow-trajectory starvation of hard LIFO (see Staleness & Within-Workload Fairness below).
-  - **The ranking holds on a larger model.** On Qwen3.5-4B with the Setting 5 mix, Ours reaches 0.734 against 0.616 for FIFO, level with Workload-fair Random (0.731) and ahead of Workload-fair LIFO (0.684).
+  - **The ranking holds on a larger model.** On Qwen3.5-4B (Setting 7), Ours reaches 0.734 against 0.616 for FIFO, level with Workload-fair Random (0.731) and ahead of Workload-fair LIFO (0.684).
   </div>
   <div class="lang-zh" markdown="1">
   - **核心收益来自“跨任务公平 + 避免训练过旧样本”。** 全局 FIFO 在多任务混训中明显吃亏（均值 0.423），而只加配额、组内仍先训最旧样本（**Workload-fair FIFO**，0.419）同样没有帮助。
   - **综合均值最高（0.490），并在多轮 SWE 混训中大幅领先（0.657 / 0.678 vs. 0.525）。** 在 6 个 setting 中的 5 个位列第一或第二，且所有场景均不低于 FIFO。
   - **兼顾新鲜度与慢轨迹公平性。** 相比 Workload-fair Random，Ours 在略高均分之外带来了 **2–3× 更高的数据新鲜度**，同时避免了硬 LIFO 饿死慢轨迹的问题（见下文 Staleness 与组内公平性分析）。
-  - **换成更大的模型，排序不变。** 在 Qwen3.5-4B 上（Setting 5 的混合比例），Ours 达到 0.734，FIFO 为 0.616；与 Workload-fair Random（0.731）持平，高于 Workload-fair LIFO（0.684）。
+  - **换成更大的模型，排序不变。** 在 Qwen3.5-4B（Setting 7）上，Ours 达到 0.734，FIFO 为 0.616；与 Workload-fair Random（0.731）持平，高于 Workload-fair LIFO（0.684）。
   </div>
 </div>
 
