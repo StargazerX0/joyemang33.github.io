@@ -113,7 +113,12 @@ toc:
   }
   .exp-table tr.row-summary td {
     background: rgba(127, 127, 127, 0.05);
+    font-weight: 400;
+    color: var(--global-text-color-light, #7a777c);
+  }
+  .exp-table tr.row-summary td:first-child {
     font-weight: 600;
+    color: var(--global-text-color, #1b191b);
   }
   .exp-table th.num,
   .exp-table td.num {
@@ -134,6 +139,7 @@ toc:
   .exp-table tr.row-summary td.col-ours {
     background: rgba(184, 0, 95, 0.09);
     color: #B8005F;
+    font-weight: 700;
   }
   .exp-table .muted-note {
     color: var(--global-text-color-light, #666);
@@ -207,119 +213,87 @@ toc:
     margin-top: 0.25rem;
     line-height: 1.35;
   }
-  .curve-explorer,
-  .curve-carousel {
+  .curve-explorer {
     margin: 1.35rem auto 1.75rem;
     max-width: 760px;
-  }
-  .setting-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.3rem;
-    margin-bottom: 0.65rem;
-  }
-  .setting-btn {
-    flex: 1 1 auto;
-    text-align: center;
-    border: 1px solid var(--global-divider-color, #dcdad6);
-    background: transparent;
-    color: var(--global-text-color-light, #666);
-    font-family: inherit;
-    font-size: 0.77rem;
-    line-height: 1.35;
-    padding: 0.24rem 0.45rem;
-    border-radius: 5px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-  }
-  .setting-btn:hover:not(.active) {
-    color: var(--global-text-color, #1b191b);
-    border-color: rgba(127, 127, 127, 0.45);
-  }
-  .setting-btn.active {
-    background: var(--global-text-color, #1b191b);
-    border-color: var(--global-text-color, #1b191b);
-    color: var(--global-bg-color, #ffffff);
-    font-weight: 500;
   }
   .cc-frame {
     border: 1px solid var(--global-divider-color, #e6e4e0);
     border-radius: 8px;
     background: #ffffff;
-    padding: 0.55rem 0.55rem 0.3rem;
+    padding: 0.45rem;
   }
-  .cc-track {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .cc-track::-webkit-scrollbar { display: none; }
-  .cc-slide {
-    flex: 0 0 100%;
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-  .cc-slide img,
   .cc-single-img {
     width: 100%;
     height: auto;
     display: block;
     border-radius: 4px;
   }
-  .cc-nav {
+  .curve-controls {
     display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+  }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--global-text-color-light, #666);
+    min-width: 62px;
+    letter-spacing: 0.01em;
+  }
+  .seg-group {
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    gap: 0.15rem 0.35rem;
-    margin-top: 0.45rem;
-    padding-top: 0.35rem;
-    border-top: 1px solid rgba(127, 127, 127, 0.1);
+    gap: 2px;
+    padding: 3px;
+    background: rgba(127, 127, 127, 0.085);
+    border: 1px solid rgba(127, 127, 127, 0.14);
+    border-radius: 7px;
   }
-  .cc-tab {
+  .seg-btn {
     border: none;
-    border-bottom: 2px solid transparent;
     background: transparent;
-    color: var(--global-text-color-light, #6b686c);
+    color: var(--global-text-color, #2c2a2e);
     font-family: inherit;
     font-size: 0.81rem;
-    line-height: 1.4;
-    padding: 0.2rem 0.55rem;
+    font-weight: 500;
+    line-height: 1.35;
+    padding: 0.24rem 0.68rem;
+    border-radius: 5px;
     cursor: pointer;
-    transition: color 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
   }
-  .cc-tab:hover:not(.active) {
-    color: var(--global-text-color, #1b191b);
+  .seg-btn:hover:not(.active) {
+    background: rgba(127, 127, 127, 0.12);
   }
-  .cc-tab.active {
-    color: var(--global-text-color, #1b191b);
-    border-bottom-color: #B8005F;
+  .seg-btn.active {
+    background: var(--global-bg-color, #ffffff);
+    color: #B8005F;
     font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
-  .cc-arrow {
-    border: none;
-    background: transparent;
-    color: var(--global-text-color-light, #888);
-    font-family: inherit;
-    font-size: 1.05rem;
-    line-height: 1;
-    padding: 0.15rem 0.45rem;
-    cursor: pointer;
-  }
-  .cc-arrow:hover {
-    color: var(--global-text-color, #1b191b);
+  .seg-group.seg-setting .seg-btn.active {
+    background: var(--global-text-color, #1b191b);
+    color: var(--global-bg-color, #ffffff);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
   }
   .cc-caption {
-    margin-top: 0.55rem;
+    margin-top: 0.65rem;
     text-align: center;
     font-size: 0.86rem;
     color: var(--global-text-color-light, #666);
   }
   .setting-insight {
-    margin-top: 0.65rem;
+    margin-top: 0.55rem;
     font-size: 0.94rem;
     color: var(--global-text-color, #222);
   }
@@ -715,15 +689,15 @@ At each step, our scheduler builds a training batch in four steps:
 ### Setup
 
 <div class="lang-en" markdown="1">
-Each run uses 4 GPUs (1 trainer, 3 samplers), 16 prompts × 8 trajectories per step, staleness cap $$k = 256$$, and generation throughput held at ~1.4× training consumption. To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds.
+**Training algorithm & hyperparameters.** We train with GRPO-style group-centered policy gradients using [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled reverse-KL penalty toward the sampler policy: for each token with staleness $$a \ge 1$$, the per-token loss is $$-A\bigl(\log \pi_\theta(y) - \mathbb{E}_\mu[\log \pi_\theta]\bigr) + \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta)$$ with $$\beta_a = 0.3 / \sqrt{a}$$ ($$\beta_0 = 0$$, estimated via top-128 sampler logprobs). Advantages are group-centered without standard-deviation normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, over a **group size of 8** rollouts per prompt. Each training step uses a **batch size of 128 trajectories** (16 prompt groups × 8 rollouts), optimized with **SGD** (`lr = 0.02`, gradient-norm clipping `1.0`) and sampling temperature `1.0`.
 
-We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** (the full four-step algorithm with $$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
+**System & workloads.** Each run uses 4 GPUs (1 TorchTitan trainer, 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
 </div>
 
 <div class="lang-zh" markdown="1">
-每次实验使用 4 张 GPU（1 张 trainer，3 张 sampler），每步 16 个 prompt × 8 条 trajectory，staleness 上限 $$k = 256$$，生成量维持在训练量的约 1.4 倍。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s），使快慢任务返回耗时相差两个数量级。
+**训练算法与超参数。** 我们采用 GRPO 风格的组内中心化策略梯度，结合 [Score Centering](https://arxiv.org/abs/2609.20807) 与按 staleness 缩放的 sampler 方向 KL 惩罚：对于 staleness 为 $$a \ge 1$$ 的 token，单 token 损失为 $$-A\bigl(\log \pi_\theta(y) - \mathbb{E}_\mu[\log \pi_\theta]\bigr) + \beta_a\,\mathrm{KL}(\mu \,\Vert\, \pi_\theta)$$，其中 $$\beta_a = 0.3 / \sqrt{a}$$（$$\beta_0 = 0$$，基于 sampler 的 top-128 logprob 估计）。Advantage 采用不做标准差归一化的组内中心化 $$A = 2\,(r - \bar{r}_{\text{group}})$$（**group size = 8**）。每个训练步的 **batch size 为 128 条 trajectory**（16 个 prompt × 8 条 rollout），使用 **SGD** 优化器（`lr = 0.02`，梯度范数裁剪 `1.0`），采样温度 `1.0`。
 
-我们对比不区分 workload 的 **FIFO** / **Random**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
+**系统与任务配置。** 每次实验使用 4 张 GPU（1 张 TorchTitan trainer，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
 </div>
 
 <div class="exp-table-card">
@@ -754,7 +728,7 @@ We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselin
       <tr>
         <td class="nowrap"><strong>4</strong></td>
         <td class="nowrap">Qwen3-0.6B</td>
-        <td>GSM8K 40% · Search-QA 20% · Sokoban 20% · Countdown 20% <span class="muted-note">(2,000 steps, \(k=512\))</span></td>
+        <td>GSM8K 40% · Search-QA 20% · Sokoban 20% · Countdown 20%</td>
       </tr>
       <tr class="midrule">
         <td class="nowrap"><strong>5</strong></td>
@@ -774,8 +748,8 @@ We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselin
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 1.</strong> Multi-workload experimental settings across Qwen3-0.6B and Qwen3.5-2B (1,000 steps unless noted).</span>
-    <span class="lang-zh"><strong>表 1.</strong> Qwen3-0.6B 与 Qwen3.5-2B 上的多任务实验配置（未注明者均训练 1,000 步）。</span>
+    <span class="lang-en"><strong>Table 1.</strong> Multi-workload experimental settings across Qwen3-0.6B and Qwen3.5-2B.</span>
+    <span class="lang-zh"><strong>表 1.</strong> Qwen3-0.6B 与 Qwen3.5-2B 上的多任务实验配置。</span>
   </p>
 </div>
 
@@ -804,7 +778,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </thead>
     <tbody>
       <tr>
-        <td class="nowrap">1 <span class="muted-note">(0.6B)</span></td>
+        <td class="nowrap">1</td>
         <td class="num">0.198</td>
         <td class="num">0.278</td>
         <td class="num">0.305</td>
@@ -813,7 +787,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours"><strong>0.367</strong></td>
       </tr>
       <tr>
-        <td class="nowrap">2 <span class="muted-note">(0.6B)</span></td>
+        <td class="nowrap">2</td>
         <td class="num">0.357</td>
         <td class="num">0.423</td>
         <td class="num">0.366</td>
@@ -822,7 +796,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours">0.400</td>
       </tr>
       <tr>
-        <td class="nowrap">3 <span class="muted-note">(0.6B)</span></td>
+        <td class="nowrap">3</td>
         <td class="num">0.345</td>
         <td class="num">0.298</td>
         <td class="num">0.333</td>
@@ -831,7 +805,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours">0.347</td>
       </tr>
       <tr>
-        <td class="nowrap">4 <span class="muted-note">(0.6B)</span></td>
+        <td class="nowrap">4</td>
         <td class="num">0.553</td>
         <td class="num">0.538</td>
         <td class="num">0.491</td>
@@ -840,7 +814,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours"><strong>0.574</strong></td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap">5 <span class="muted-note">(2B)</span></td>
+        <td class="nowrap">5</td>
         <td class="num">0.567</td>
         <td class="num">0.596</td>
         <td class="num">0.517</td>
@@ -849,7 +823,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours"><strong>0.657</strong></td>
       </tr>
       <tr>
-        <td class="nowrap">6 <span class="muted-note">(2B)</span></td>
+        <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
         <td class="num">0.503</td>
@@ -858,7 +832,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours">0.593</td>
       </tr>
       <tr class="midrule row-summary">
-        <td class="nowrap">Mean (S1–6)</td>
+        <td class="nowrap">Mean</td>
         <td class="num">0.423</td>
         <td class="num">0.438</td>
         <td class="num">0.419</td>
@@ -932,77 +906,45 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
   </div>
 </div>
 
-### Spotlight: Multi-Turn SWE
+### Learning Curves
 
 <div class="lang-en" markdown="1">
-Returning to the Math-vs-SWE scenario from the introduction, we mix multi-turn **SWE-smith** (20%) with the four Setting 1 workloads (80%) on Qwen3.5-2B. Both runs of **Ours** open a wide lead over FIFO (**0.657 / 0.678 vs. 0.525**): fast workloads (FrozenLake, Sokoban, Countdown) no longer sit behind long SWE episodes, while SWE itself stays level with FIFO.
+Select a setting and workload below to inspect the mix-weighted **Total** or per-workload training reward curves across all seven settings (including multi-turn SWE).
 </div>
 
 <div class="lang-zh" markdown="1">
-回到本文开头讨论的快慢任务混训场景，我们在 Qwen3.5-2B 上将占 20% 的多轮 **SWE-smith** 与 Setting 1 的四个任务（80%）混合训练。**Ours** 的两次独立 run 均大幅领先 FIFO（**0.657 / 0.678 vs. 0.525**）：FrozenLake、Sokoban 和 Countdown 不再被迫在长 SWE 轨迹后排队，而 SWE 单项也与 FIFO 持平。
-</div>
-
-<div class="curve-carousel">
-  <div class="cc-frame">
-    <div class="cc-track" tabindex="0">
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-0.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): Total training reward."></div>
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-1.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): Search-QA training reward."></div>
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-2.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): FrozenLake training reward."></div>
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-3.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): Sokoban training reward."></div>
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-4.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): Countdown training reward."></div>
-      <div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-5.svg?v=2" alt="Multi-turn SWE (Qwen3.5-2B): SWE-smith training reward."></div>
-    </div>
-    <div class="cc-nav">
-      <button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
-      <button type="button" class="cc-tab active" data-i="0">Total</button>
-      <button type="button" class="cc-tab" data-i="1">Search-QA</button>
-      <button type="button" class="cc-tab" data-i="2">FrozenLake</button>
-      <button type="button" class="cc-tab" data-i="3">Sokoban</button>
-      <button type="button" class="cc-tab" data-i="4">Countdown</button>
-      <button type="button" class="cc-tab" data-i="5">SWE</button>
-      <button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
-    </div>
-  </div>
-  <div class="cc-caption">
-    <span class="lang-en"><strong>Figure 7.</strong> Setting 1 workloads (80%) + multi-turn SWE-smith (20%) on Qwen3.5-2B. Curves show mean reward of trajectories finished every 50 steps.</span>
-    <span class="lang-zh"><strong>图 7.</strong> Qwen3.5-2B 上 Setting 1 四个任务（80%）+ 多轮 SWE-smith（20%），曲线为每 50 步内完成轨迹的平均 reward。</span>
-  </div>
-</div>
-
-### Per-Setting Learning Curves
-
-<div class="lang-en" markdown="1">
-Explore all six benchmark settings below—switch settings along the top bar and inspect the mix-weighted **Total** or individual workloads along the bottom tabs.
-</div>
-
-<div class="lang-zh" markdown="1">
-下方可在同一视图内交互浏览全部六个 benchmark setting：顶部切换实验配置，底部标签查看加权 **Total** 或各子任务曲线。
+点击图片下方的按钮可切换全部七组实验配置（含多轮 SWE）以及加权 **Total** 与各子任务的训练曲线。
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
-  <div class="setting-bar" role="tablist" aria-label="Select experimental setting">
-    <button type="button" class="setting-btn active" data-setting="s1">S1 · Base</button>
-    <button type="button" class="setting-btn" data-setting="s2">S2 · WebShop</button>
-    <button type="button" class="setting-btn" data-setting="s3">S3 · Slow 70%</button>
-    <button type="button" class="setting-btn" data-setting="s4">S4 · GSM8K 2k</button>
-    <button type="button" class="setting-btn" data-setting="s5">S5 · 2B Base</button>
-    <button type="button" class="setting-btn" data-setting="s6">S6 · 2B Slow</button>
-  </div>
   <div class="cc-frame">
-    <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=2" alt="Setting 1 (Qwen3-0.6B): Total training reward.">
-    <div class="cc-nav" id="se-nav">
-      <button type="button" class="cc-arrow" data-se-dir="-1" aria-label="Previous workload">&#8249;</button>
-      <span id="se-tabs" style="display:inline-flex;flex-wrap:wrap;justify-content:center;gap:0.15rem 0.35rem;"></span>
-      <button type="button" class="cc-arrow" data-se-dir="1" aria-label="Next workload">&#8250;</button>
+    <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=3" alt="Setting 1 — Total training reward">
+  </div>
+  <div class="curve-controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label"><span class="lang-en">Setting</span><span class="lang-zh">配置</span></span>
+      <div class="seg-group seg-setting" role="tablist" aria-label="Select experimental setting">
+        <button type="button" class="seg-btn active" data-setting="s1">1</button>
+        <button type="button" class="seg-btn" data-setting="s2">2</button>
+        <button type="button" class="seg-btn" data-setting="s3">3</button>
+        <button type="button" class="seg-btn" data-setting="s4">4</button>
+        <button type="button" class="seg-btn" data-setting="s5">5</button>
+        <button type="button" class="seg-btn" data-setting="s6">6</button>
+        <button type="button" class="seg-btn" data-setting="swe">SWE</button>
+      </div>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label"><span class="lang-en">Workload</span><span class="lang-zh">任务</span></span>
+      <div class="seg-group" id="se-tabs" role="tablist" aria-label="Select workload"></div>
     </div>
   </div>
-  <div class="cc-caption" id="se-caption">
-    <span class="lang-en"><strong>Figure 8.</strong> Training reward across Settings 1–6 (mean reward of trajectories finished every 50 steps).</span>
-    <span class="lang-zh"><strong>图 8.</strong> Setting 1–6 的训练曲线（每 50 步内完成轨迹的平均 reward）。</span>
+  <div class="cc-caption">
+    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all settings (mean reward of trajectories finished every 50 steps).</span>
+    <span class="lang-zh"><strong>图 7.</strong> 全部实验配置的训练曲线（每 50 步内完成轨迹的平均 reward）。</span>
   </div>
-  <div class="setting-insight" id="se-insight">
-    <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
-    <span class="lang-zh" id="se-note-zh"><strong>Setting 1（基础混合）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。</span>
+  <div class="setting-insight">
+    <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
+    <span class="lang-zh" id="se-note-zh"><strong>Setting 1（基础混合，Qwen3-0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。</span>
   </div>
 </div>
 
@@ -1060,61 +1002,43 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
     try { savedLang = localStorage.getItem("fairness-async-rl-lang"); } catch (e) {}
     setLang(urlLang || savedLang || "en", false);
 
-    document.querySelectorAll(".curve-carousel").forEach(function (car) {
-      var track = car.querySelector(".cc-track");
-      var tabs = car.querySelectorAll(".cc-tab");
-      function cur() { return Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); }
-      function go(i) {
-        i = Math.max(0, Math.min(tabs.length - 1, i));
-        track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
-      }
-      function mark() {
-        var c = cur();
-        tabs.forEach(function (t, i) { t.classList.toggle("active", i === c); });
-      }
-      tabs.forEach(function (t, i) { t.addEventListener("click", function () { go(i); }); });
-      car.querySelectorAll(".cc-arrow").forEach(function (a) {
-        a.addEventListener("click", function () { go(cur() + Number(a.getAttribute("data-dir"))); });
-      });
-      track.addEventListener("scroll", mark);
-      track.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); }
-        if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); }
-      });
-    });
-
     var explorer = document.getElementById("setting-explorer");
     if (explorer) {
       var SETTINGS = {
         s1: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 1 (Base Mix, 0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.",
-          zh: "<strong>Setting 1（基础混合，0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。"
+          en: "<strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.",
+          zh: "<strong>Setting 1（基础混合，Qwen3-0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。"
         },
         s2: {
           tabs: ["Total", "Search-QA", "WebShop", "Sokoban", "Countdown"],
-          en: "<strong>Setting 2 (WebShop Mix, 0.6B):</strong> Workload-fair Random and LIFO lead on total score, but on the Search-QA tab Workload-fair LIFO fails to learn Search-QA at all—its total is carried by Countdown.",
-          zh: "<strong>Setting 2（替换 WebShop，0.6B）：</strong> Workload-fair Random 与 LIFO 总分最高，但切到 Search-QA 标签可见 Workload-fair LIFO 始终未能学会 Search-QA，总分全靠 Countdown 撑起。"
+          en: "<strong>Setting 2 (WebShop Mix, Qwen3-0.6B):</strong> Workload-fair Random and LIFO lead on total score, but on the Search-QA tab Workload-fair LIFO fails to learn Search-QA at all—its total is carried by Countdown.",
+          zh: "<strong>Setting 2（替换 WebShop，Qwen3-0.6B）：</strong> Workload-fair Random 与 LIFO 总分最高，但切到 Search-QA 标签可见 Workload-fair LIFO 始终未能学会 Search-QA，总分全靠 Countdown 撑起。"
         },
         s3: {
           tabs: ["Total", "Search-QA", "WebShop", "Sokoban", "Countdown"],
-          en: "<strong>Setting 3 (70% Slow Workloads, 0.6B):</strong> When slow tasks dominate, methods finish closer together; Ours leads mid-run and end gaps lie within single-run variance.",
-          zh: "<strong>Setting 3（慢任务占 70%，0.6B）：</strong> 慢任务占多数时各方法终点较接近；我们的方法在中段领先，最终差距在单次 run 波动内。"
+          en: "<strong>Setting 3 (70% Slow Workloads, Qwen3-0.6B):</strong> When slow tasks dominate, methods finish closer together; Ours leads mid-run and end gaps lie within single-run variance.",
+          zh: "<strong>Setting 3（慢任务占 70%，Qwen3-0.6B）：</strong> 慢任务占多数时各方法终点较接近；我们的方法在中段领先，最终差距在单次 run 波动内。"
         },
         s4: {
           tabs: ["Total", "GSM8K", "Search-QA", "Sokoban", "Countdown"],
-          en: "<strong>Setting 4 (GSM8K, 2,000 steps, 0.6B):</strong> Ours learns noticeably faster in the first half—especially on Search-QA and Sokoban—and finishes highest.",
-          zh: "<strong>Setting 4（含 GSM8K，2,000 步，0.6B）：</strong> 我们的方法在前半程提速明显（Search-QA 与 Sokoban 最突出），最终依然最高。"
+          en: "<strong>Setting 4 (GSM8K, 2,000 steps, Qwen3-0.6B):</strong> Ours learns noticeably faster in the first half—especially on Search-QA and Sokoban—and finishes highest.",
+          zh: "<strong>Setting 4（含 GSM8K，2,000 步，Qwen3-0.6B）：</strong> 我们的方法在前半程提速明显（Search-QA 与 Sokoban 最突出），最终依然最高。"
         },
         s5: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 5 (Base Mix, 2B):</strong> Mirrors Setting 1 at 2B scale: FIFO trails last while Ours tops the mix (0.657), with the sharpest gains on Sokoban and Countdown.",
-          zh: "<strong>Setting 5（基础混合，2B）：</strong> 与 Setting 1 结论一致：FIFO 垫底，Ours 登顶（0.657），在 Sokoban 与 Countdown 上提升最大。"
+          en: "<strong>Setting 5 (Base Mix, Qwen3.5-2B):</strong> Mirrors Setting 1 at 2B scale: FIFO trails last while Ours tops the mix (0.657), with the sharpest gains on Sokoban and Countdown.",
+          zh: "<strong>Setting 5（基础混合，Qwen3.5-2B）：</strong> 与 Setting 1 结论一致：FIFO 垫底，Ours 登顶（0.657），在 Sokoban 与 Countdown 上提升最大。"
         },
         s6: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 6 (70% Slow Workloads, 2B):</strong> Every workload-fair scheduler that avoids oldest-first beats FIFO; Workload-fair Random edges ahead slightly here.",
-          zh: "<strong>Setting 6（慢任务占 70%，2B）：</strong> 所有避免 oldest-first 的 workload-fair 方法均显著高于 FIFO，此处 Workload-fair Random 略高。"
+          en: "<strong>Setting 6 (70% Slow Workloads, Qwen3.5-2B):</strong> Every workload-fair scheduler that avoids oldest-first beats FIFO; Workload-fair Random edges ahead slightly here.",
+          zh: "<strong>Setting 6（慢任务占 70%，Qwen3.5-2B）：</strong> 所有避免 oldest-first 的 workload-fair 方法均显著高于 FIFO，此处 Workload-fair Random 略高。"
+        },
+        swe: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
+          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-2B):</strong> Both runs of Ours open a wide lead over FIFO (0.657 / 0.678 vs. 0.525) across FrozenLake, Sokoban, and Countdown, while matching FIFO on SWE itself.",
+          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-2B）：</strong> Ours 两次独立 run 均大幅领先 FIFO（0.657 / 0.678 vs. 0.525），提升来自 FrozenLake、Sokoban 与 Countdown，SWE 单项与 FIFO 持平。"
         }
       };
       var curS = "s1";
@@ -1123,12 +1047,12 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
       var seTabs = document.getElementById("se-tabs");
       var seNoteEn = document.getElementById("se-note-en");
       var seNoteZh = document.getElementById("se-note-zh");
-      var sBtns = explorer.querySelectorAll(".setting-btn");
+      var sBtns = explorer.querySelectorAll(".seg-setting .seg-btn");
 
       function renderExplorer() {
         var cfg = SETTINGS[curS];
         if (curW >= cfg.tabs.length) curW = 0;
-        seImg.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=2";
+        seImg.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=3";
         seImg.alt = curS.toUpperCase() + " — " + cfg.tabs[curW] + " training reward";
         seNoteEn.innerHTML = cfg.en;
         seNoteZh.innerHTML = cfg.zh;
@@ -1139,7 +1063,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         cfg.tabs.forEach(function (label, idx) {
           var b = document.createElement("button");
           b.type = "button";
-          b.className = "cc-tab" + (idx === curW ? " active" : "");
+          b.className = "seg-btn" + (idx === curW ? " active" : "");
           b.textContent = label;
           b.addEventListener("click", function () {
             curW = idx;
@@ -1153,13 +1077,6 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         b.addEventListener("click", function () {
           curS = b.getAttribute("data-setting");
           curW = 0;
-          renderExplorer();
-        });
-      });
-      explorer.querySelectorAll("[data-se-dir]").forEach(function (a) {
-        a.addEventListener("click", function () {
-          var len = SETTINGS[curS].tabs.length;
-          curW = (curW + Number(a.getAttribute("data-se-dir")) + len) % len;
           renderExplorer();
         });
       });
