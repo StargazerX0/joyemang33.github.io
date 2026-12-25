@@ -73,6 +73,62 @@ toc:
     font-size: 0.88rem;
     color: var(--global-text-color-light, #666);
   }
+  .curve-carousel {
+    margin: 1.5rem auto 1.75rem;
+    max-width: 760px;
+  }
+  .cc-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border: 1px solid var(--global-divider-color, #ececec);
+    border-radius: 8px;
+    background: #ffffff;
+  }
+  .cc-track::-webkit-scrollbar { display: none; }
+  .cc-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .cc-slide img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+  }
+  .cc-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+  }
+  .cc-tab, .cc-arrow {
+    border: 1px solid var(--global-divider-color, #dcdcdc);
+    background: transparent;
+    color: var(--global-text-color-light, #666);
+    font-family: inherit;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .cc-arrow { font-size: 1.05rem; padding: 0 0.6rem; }
+  .cc-tab.active {
+    background: #B8005F;
+    border-color: #B8005F;
+    color: #fff;
+  }
+  .cc-caption {
+    margin-top: 0.55rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--global-text-color-light, #666);
+  }
   .wip-callout {
     padding: 0.9rem 1.15rem;
     border-left: 3.5px solid #B8005F;
@@ -458,64 +514,256 @@ At each step, our scheduler builds a training batch in four steps:
 ## Experiments
 
 <div class="lang-en" markdown="1">
-**Setup.** Each run uses 4 GPUs: one for the trainer and three for samplers. A training step uses 16 prompts with 8 trajectories each, and trajectories whose staleness exceeds $$k = 256$$ are evicted. Every setting mixes four workloads at a fixed ratio. To mimic real tool and verifier latency, we add a fixed delay to every interaction round: 200 s for Search-QA, 100 s for FrozenLake, 90 s for GSM8K, 30 s for Sokoban, and none for Countdown and WebShop. A single-turn Countdown trajectory returns in seconds, while a multi-turn Search-QA trajectory takes several hundred seconds.
+**Setup.** Each run uses 4 GPUs: one for the trainer and three for samplers. A training step uses 16 prompts with 8 trajectories each, and trajectories whose staleness exceeds $$k = 256$$ are evicted. Every setting mixes several workloads at a fixed ratio. To mimic real tool and verifier latency, we add a fixed delay to every interaction round (200 s for Search-QA, 100 s for FrozenLake, 90 s for GSM8K, 30 s for Sokoban, none for Countdown and WebShop), so a Countdown trajectory returns in seconds while a Search-QA trajectory takes several hundred seconds. Generation is kept at about 1.4× the amount trained.
 
-Two system choices apply to every scheduler. First, the system is kept slightly trainer-bound: slots freed by evicting stale data are capped so that generation stays at about 1.4× the amount trained (FIFO never evicts, so it stays near 1.0×). Second, a weight sync does not recompute requests that are already being generated; only new prompts start from the new weights.
+**Schedulers.** **FIFO** and **Random** ignore workloads. **Workload-fair FIFO / Random / LIFO** use the same between-workload quotas as our method and take the oldest, a random, or the freshest trajectory inside a workload. **Ours** is the full algorithm of the previous section ($$K = 8$$).
+</div>
 
-**Schedulers.** We compare six:
+<div class="lang-zh" markdown="1">
+**实验配置。** 每次 run 用 4 张 GPU：1 张给 trainer，3 张给 sampler。每个训练步用 16 个 prompt，每个 prompt 采 8 条 trajectory；staleness 超过 $$k = 256$$ 的 trajectory 会被淘汰。每个 setting 把几个 workload 按固定比例混在一起训练。为了模拟真实场景里工具调用和验证的耗时，我们给每一轮交互加了固定的延迟（Search-QA 200 秒，FrozenLake 100 秒，GSM8K 90 秒，Sokoban 30 秒，Countdown 和 WebShop 不加），所以 Countdown 几秒就能返回，Search-QA 要几百秒。生成量保持在训练量的约 1.4 倍。
 
-- **FIFO** and **Random**: ignore workloads; take the oldest prompts, or prompts uniformly at random.
-- **Workload-fair FIFO / Random / LIFO**: the same between-workload quotas as our method (each workload's share of a batch may move within ±50% of its target), and oldest-first, random, or freshest-first inside a workload. Workload-fair LIFO is the "LIFO with Fairness" described above.
-- **Ours**: the full algorithm of the previous section ($$K = 8$$).
-
-**Settings.**
+**对比的 scheduler。** **FIFO** 和 **Random** 不区分 workload。**Workload-fair FIFO / Random / LIFO** 使用和我们的方法相同的 workload 配额，workload 内部分别取最旧的、随机取、取最新的。**Ours** 是上一节的完整算法（$$K = 8$$）。
+</div>
 
 | Setting | Model | Workload mix |
 |---|---|---|
 | 1 | Qwen3-0.6B | Search-QA 15% / FrozenLake 40% / Sokoban 15% / Countdown 30% |
 | 2 | Qwen3-0.6B | Search-QA 15% / WebShop 40% / Sokoban (harder) 15% / Countdown 30% |
-| 3 | Qwen3-0.6B | Search-QA 40% / WebShop 15% / Sokoban 30% / Countdown 15% (slow workloads dominate) |
-| 4 | Qwen3-0.6B | GSM8K 40% / Search-QA 20% / Sokoban 20% / Countdown 20%; 2,000 steps, $$k = 512$$ |
+| 3 | Qwen3-0.6B | Search-QA 40% / WebShop 15% / Sokoban 30% / Countdown 15% |
+| 4 | Qwen3-0.6B | GSM8K 40% / Search-QA 20% / Sokoban 20% / Countdown 20% (2,000 steps, $$k = 512$$) |
 | 5 | Qwen3.5-2B | same as Setting 1 |
 | 6 | Qwen3.5-2B | Search-QA 35% / FrozenLake 35% / Sokoban 20% / Countdown 10% |
+| SWE | Qwen3.5-2B | Setting 1 workloads 80% / multi-turn SWE-smith 20% |
 
-All scores below are validation scores on held-out prompts (128 prompts per workload, 16 samples each), weighted by the mix. We compare at the **same number of training steps** (1,000, or 2,000 in Setting 4): every scheduler gets the same number of gradient updates. Every number is a single run. Repeating a configuration moves the total by 0.03–0.08, so differences below about 0.05 should not be read as conclusions.
+<div class="lang-en" markdown="1">
+Each figure below starts with the **total** training curve of the mixed run (per-workload rewards weighted by the mix). Use the arrows or the tabs to see each workload. Curves show the average reward of the trajectories finished in every 50 training steps. All results are single runs; repeating a run moves the final total by 0.03–0.08.
 </div>
 
 <div class="lang-zh" markdown="1">
-**实验配置。** 每次 run 用 4 张 GPU：1 张给 trainer，3 张给 sampler。每个训练步用 16 个 prompt，每个 prompt 采 8 条 trajectory；staleness 超过 $$k = 256$$ 的 trajectory 会被淘汰。每个 setting 把四个 workload 按固定比例混在一起训练。为了模拟真实场景里工具调用和验证的耗时，我们给每一轮交互加了固定的延迟：Search-QA 200 秒，FrozenLake 100 秒，GSM8K 90 秒，Sokoban 30 秒，Countdown 和 WebShop 不加。单轮的 Countdown 几秒就能返回，多轮的 Search-QA 要几百秒。
-
-有两点系统配置对所有 scheduler 都一样。第一，系统保持略微 trainer-bound：因淘汰旧数据而腾出的 buffer 位置有上限，使生成量保持在训练量的约 1.4 倍（FIFO 不淘汰数据，所以一直在 1.0 倍附近）。第二，同步权重时不重算正在生成的请求，只有新开始的 prompt 使用新权重。
-
-**对比的 scheduler** 共六种：
-
-- **FIFO** 和 **Random**：不区分 workload，分别取最旧的 prompt 和随机取。
-- **Workload-fair FIFO / Random / LIFO**：使用和我们的方法相同的 workload 配额（每个 batch 里各 workload 的占比允许在目标附近 ±50% 浮动），workload 内部分别取最旧的、随机取、取最新的。其中 Workload-fair LIFO 就是前文的 LIFO with Fairness。
-- **Ours**：上一节的完整算法（$$K = 8$$）。
-
-**Setting。**
-
-| Setting | 模型 | Workload 混合比例 |
-|---|---|---|
-| 1 | Qwen3-0.6B | Search-QA 15% / FrozenLake 40% / Sokoban 15% / Countdown 30% |
-| 2 | Qwen3-0.6B | Search-QA 15% / WebShop 40% / Sokoban（更难）15% / Countdown 30% |
-| 3 | Qwen3-0.6B | Search-QA 40% / WebShop 15% / Sokoban 30% / Countdown 15%（慢任务占多数） |
-| 4 | Qwen3-0.6B | GSM8K 40% / Search-QA 20% / Sokoban 20% / Countdown 20%；训练 2,000 步，$$k = 512$$ |
-| 5 | Qwen3.5-2B | 与 Setting 1 相同 |
-| 6 | Qwen3.5-2B | Search-QA 35% / FrozenLake 35% / Sokoban 20% / Countdown 10% |
-
-下面的分数都是 held-out prompts 上的验证分数（每个 workload 128 个 prompt，各采样 16 次），按混合比例加权。我们在**同样的训练步数**下比较（1,000 步，Setting 4 是 2,000 步）：每种 scheduler 做了同样多次梯度更新。所有数字都是单次 run。同一配置重复跑一次，总分可以相差 0.03 到 0.08，所以 0.05 以内的差别不应当作结论。
+下面每张图的第一页是 mix run 的**总**训练曲线（各 workload 的 reward 按混合比例加权），点两边的箭头或下方的标签可以看每个 workload 各自的曲线。曲线画的是每 50 个训练步内完成的 trajectories 的平均 reward。所有结果都是单次 run；同一配置重复跑一次，最终总分可以相差 0.03 到 0.08。
 </div>
 
-### Main Results
+### Setting 1: Base Mix
 
-<figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig7-main-results.svg" alt="Grouped bar chart of validation score at equal training steps for FIFO, Workload-fair Random, Workload-fair LIFO and Ours in six settings.">
-  <figcaption>
-    <span class="lang-en"><strong>Figure 7.</strong> Validation score at the same number of training steps in the six settings (single runs). The full table with all six schedulers is below.</span>
-    <span class="lang-zh"><strong>图 7.</strong> 六个 setting 在同样训练步数下的验证总分（单次 run）。六种 scheduler 的完整数字见下表。</span>
-  </figcaption>
-</figure>
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg" alt="Setting 1 (Qwen3-0.6B): training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s1-1.svg" alt="Setting 1 (Qwen3-0.6B): training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s1-2.svg" alt="Setting 1 (Qwen3-0.6B): training reward against training step, FrozenLake."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s1-3.svg" alt="Setting 1 (Qwen3-0.6B): training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s1-4.svg" alt="Setting 1 (Qwen3-0.6B): training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">FrozenLake</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 7.</strong> Setting 1 (Qwen3-0.6B): training reward of the mixed run, then each workload.</span><span class="lang-zh"><strong>图 7.</strong> Setting 1（Qwen3-0.6B）：mix run 的总训练曲线，往右是各个 workload。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+FIFO is clearly the slowest. The gap comes almost entirely from Countdown, the fastest-returning workload: under FIFO its fresh trajectories wait behind old ones. Our method ends highest.
+</div>
+
+<div class="lang-zh" markdown="1">
+FIFO 明显最慢。差距几乎全部来自返回最快的 Countdown：在 FIFO 下，它的新 trajectory 要排在旧数据后面等。我们的方法最终最高。
+</div>
+
+### Setting 2: A Different Task Set
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s2-0.svg" alt="Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s2-1.svg" alt="Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s2-2.svg" alt="Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).: training reward against training step, WebShop."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s2-3.svg" alt="Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s2-4.svg" alt="Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).: training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">WebShop</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 8.</strong> Setting 2 (Qwen3-0.6B, WebShop instead of FrozenLake).</span><span class="lang-zh"><strong>图 8.</strong> Setting 2（Qwen3-0.6B，FrozenLake 换成 WebShop）。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+Workload-fair Random and Workload-fair LIFO have the highest totals here and our method is in the middle. But look at the Search-QA page: under Workload-fair LIFO it is never learned, and the total is carried by Countdown.
+</div>
+
+<div class="lang-zh" markdown="1">
+这个 setting 里 Workload-fair Random 和 Workload-fair LIFO 的总分最高，我们的方法居中。但翻到 Search-QA 那一页可以看到：在 Workload-fair LIFO 下它始终没有学会，总分是靠 Countdown 撑起来的。
+</div>
+
+### Setting 3: Slow Workloads Dominate
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s3-0.svg" alt="Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s3-1.svg" alt="Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s3-2.svg" alt="Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).: training reward against training step, WebShop."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s3-3.svg" alt="Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s3-4.svg" alt="Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).: training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">WebShop</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 9.</strong> Setting 3 (Qwen3-0.6B, 70% of the mix is slow workloads).</span><span class="lang-zh"><strong>图 9.</strong> Setting 3（Qwen3-0.6B，慢任务占 70%）。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+When slow workloads make up most of the mix, the schedulers end close together. Our method is ahead at mid-run, and the differences at the end are within run-to-run noise.
+</div>
+
+<div class="lang-zh" markdown="1">
+慢任务占多数时，各 scheduler 最终比较接近。我们的方法在训练中段领先，最后的差距在单次 run 的波动之内。
+</div>
+
+### Setting 4: With GSM8K, Longer Training
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s4-0.svg" alt="Setting 4 (Qwen3-0.6B, 2,000 steps).: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s4-1.svg" alt="Setting 4 (Qwen3-0.6B, 2,000 steps).: training reward against training step, GSM8K."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s4-2.svg" alt="Setting 4 (Qwen3-0.6B, 2,000 steps).: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s4-3.svg" alt="Setting 4 (Qwen3-0.6B, 2,000 steps).: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s4-4.svg" alt="Setting 4 (Qwen3-0.6B, 2,000 steps).: training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">GSM8K</button>
+<button type="button" class="cc-tab" data-i="2">Search-QA</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 10.</strong> Setting 4 (Qwen3-0.6B, 2,000 steps).</span><span class="lang-zh"><strong>图 10.</strong> Setting 4（Qwen3-0.6B，训练 2,000 步）。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+Our method learns faster in the first half, most visibly on Search-QA and Sokoban; by step 2,000 the other schedulers have partly caught up.
+</div>
+
+<div class="lang-zh" markdown="1">
+我们的方法在前半程学得更快，在 Search-QA 和 Sokoban 上最明显；到第 2,000 步时其他 scheduler 追回了一部分。
+</div>
+
+### Setting 5: A Larger Model
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s5-0.svg" alt="Setting 5 (Qwen3.5-2B, same mix as Setting 1).: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s5-1.svg" alt="Setting 5 (Qwen3.5-2B, same mix as Setting 1).: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s5-2.svg" alt="Setting 5 (Qwen3.5-2B, same mix as Setting 1).: training reward against training step, FrozenLake."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s5-3.svg" alt="Setting 5 (Qwen3.5-2B, same mix as Setting 1).: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s5-4.svg" alt="Setting 5 (Qwen3.5-2B, same mix as Setting 1).: training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">FrozenLake</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 11.</strong> Setting 5 (Qwen3.5-2B, same mix as Setting 1).</span><span class="lang-zh"><strong>图 11.</strong> Setting 5（Qwen3.5-2B，混合比例与 Setting 1 相同）。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+With a larger model the picture is the same as in Setting 1: FIFO is last, and our method and Workload-fair LIFO are on top, with the largest gains on Sokoban and Countdown.
+</div>
+
+<div class="lang-zh" markdown="1">
+换成更大的模型后，结论和 Setting 1 一样：FIFO 最低，我们的方法和 Workload-fair LIFO 最高，提升最大的是 Sokoban 和 Countdown。
+</div>
+
+### Setting 6: Larger Model, Slow Workloads Dominate
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s6-0.svg" alt="Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s6-1.svg" alt="Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s6-2.svg" alt="Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).: training reward against training step, FrozenLake."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s6-3.svg" alt="Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-s6-4.svg" alt="Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).: training reward against training step, Countdown."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">FrozenLake</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 12.</strong> Setting 6 (Qwen3.5-2B, 70% of the mix is slow workloads).</span><span class="lang-zh"><strong>图 12.</strong> Setting 6（Qwen3.5-2B，慢任务占 70%）。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+All workload-aware schedulers that avoid the oldest data beat FIFO. Workload-fair Random ends slightly above our method here.
+</div>
+
+<div class="lang-zh" markdown="1">
+所有区分 workload、并且不先取最旧数据的 scheduler 都高于 FIFO。这个 setting 里 Workload-fair Random 最终略高于我们的方法。
+</div>
+
+### Adding Multi-turn SWE
+
+<div class="curve-carousel">
+<div class="cc-track" tabindex="0">
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-0.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, Total."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-1.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, Search-QA."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-2.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, FrozenLake."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-3.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, Sokoban."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-4.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, Countdown."></div>
+<div class="cc-slide"><img src="/assets/img/blog/fairness-async-rl/curve-swe-5.svg" alt="Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.: training reward against training step, SWE."></div>
+</div>
+<div class="cc-nav">
+<button type="button" class="cc-arrow" data-dir="-1" aria-label="Previous">&#8249;</button>
+<button type="button" class="cc-tab active" data-i="0">Total</button>
+<button type="button" class="cc-tab" data-i="1">Search-QA</button>
+<button type="button" class="cc-tab" data-i="2">FrozenLake</button>
+<button type="button" class="cc-tab" data-i="3">Sokoban</button>
+<button type="button" class="cc-tab" data-i="4">Countdown</button>
+<button type="button" class="cc-tab" data-i="5">SWE</button>
+<button type="button" class="cc-arrow" data-dir="1" aria-label="Next">&#8250;</button>
+</div>
+<div class="cc-caption"><span class="lang-en"><strong>Figure 13.</strong> Setting 1 workloads plus multi-turn SWE-smith at 20% of the mix (Qwen3.5-2B). FIFO against two runs of our method.</span><span class="lang-zh"><strong>图 13.</strong> Setting 1 的四个 workload 加上占 20% 的多轮 SWE-smith（Qwen3.5-2B）。FIFO 对比我们方法的两次 run。</span></div>
+</div>
+
+<div class="lang-en" markdown="1">
+With long multi-turn SWE episodes in the mix, our total is clearly above FIFO. The lead comes from FrozenLake, Sokoban and Countdown; on SWE itself the two schedulers are level.
+</div>
+
+<div class="lang-zh" markdown="1">
+混入很长的多轮 SWE 任务后，我们的总分明显高于 FIFO。领先来自 FrozenLake、Sokoban 和 Countdown；SWE 单项上两者持平。
+</div>
+
+### Final Scores
+
+<div class="lang-en" markdown="1">
+Validation scores on held-out prompts at the same number of training steps (1,000; 2,000 in Setting 4), weighted by the mix:
+</div>
+
+<div class="lang-zh" markdown="1">
+同样训练步数下（1,000 步，Setting 4 是 2,000 步）held-out prompts 上的验证分数，按混合比例加权：
+</div>
 
 | Setting | FIFO | Random | Workload-fair FIFO | Workload-fair Random | Workload-fair LIFO | Ours |
 |---|---|---|---|---|---|---|
@@ -526,131 +774,24 @@ All scores below are validation scores on held-out prompts (128 prompts per work
 | 5 | 0.567 | 0.596 | 0.517 | 0.602 | 0.642 | **0.657** |
 | 6 | 0.517 | 0.493 | 0.503 | **0.635** | 0.572 | 0.593 |
 | Mean | 0.423 | 0.438 | 0.419 | 0.477 | 0.471 | **0.490** |
+| SWE (20%) | 0.525 | — | — | — | — | **0.657 / 0.678** |
 
 <div class="lang-en" markdown="1">
-Three things stand out.
+- **FIFO pays a clear price** in a multi-workload mix; our method is never below it.
+- **Most of the gain comes from fairness between workloads**, combined with not training on the oldest data. Quotas with oldest-first inside a workload (Workload-fair FIFO) do not help.
+- **Our method has the best mean** and is first or second in five of six settings. Its margin over Workload-fair Random is small; what it adds is freshness. In Setting 5 it trains on data about 36–65 versions old, like Workload-fair LIFO (33–65) and against 114–130 for Workload-fair Random, while slow trajectories are trained at 74% of their arrival share (55% for Workload-fair LIFO).
+- Removing any single part of the method (clusters, eviction, quota slack, soft LIFO) changes the score by no more than run-to-run noise.
 
-1. **FIFO pays a clear price.** Our method is never below FIFO, and is clearly ahead in Settings 1, 5 and 6 (+0.17, +0.09, +0.08). Settings 3 and 4 are within run-to-run noise.
-2. **Most of the gain comes from fairness between workloads plus not training on the oldest data.** Workload-fair Random and Workload-fair LIFO already recover most of the gap to FIFO. Workload-fair FIFO does not: quotas alone, with oldest-first inside a workload, are no better than plain FIFO.
-3. **Our method has the best mean and is first or second in five of six settings**, but its margin over Workload-fair Random (three wins, three losses, +0.01 on average) is inside the noise of single runs. What it reliably adds is fresher data, shown below.
-
-Workload-fair LIFO has a failure case of its own. In Setting 2 its total is high, but one workload is never learned:
+*Results with a larger model (Qwen3.5-4B) and cluster visualizations will be added.*
 </div>
 
 <div class="lang-zh" markdown="1">
-有三点值得注意。
+- **FIFO 在多 workload 混合训练里明显吃亏**；我们的方法在所有 setting 里都不低于它。
+- **大部分收益来自 workload 之间的 fairness**，加上不去训练最旧的数据。只加配额、workload 内部仍然先取最旧的（Workload-fair FIFO）没有帮助。
+- **我们的方法平均分最高**，在六个 setting 中的五个排第一或第二。它相对 Workload-fair Random 的优势不大，多出来的是数据新鲜度：在 Setting 5 里，它训练到的数据大约旧 36 到 65 个版本，和 Workload-fair LIFO（33 到 65）相当，而 Workload-fair Random 是 114 到 130；同时慢 trajectory 被训练的比例是到达比例的 74%（Workload-fair LIFO 是 55%）。
+- 去掉方法的任何一个部分（聚类、淘汰、配额浮动、Soft LIFO），分数的变化都不超过单次 run 的波动。
 
-1. **FIFO 明显吃亏。** 我们的方法在六个 setting 里都不低于 FIFO，其中 Setting 1、5、6 明显领先（+0.17、+0.09、+0.08），Setting 3 和 4 的差距在单次 run 的波动之内。
-2. **大部分收益来自 workload 之间的 fairness，加上不去训练最旧的数据。** Workload-fair Random 和 Workload-fair LIFO 已经拿回了和 FIFO 之间的大部分差距。Workload-fair FIFO 则没有：只加配额、workload 内部仍然先取最旧的，并不比 FIFO 好。
-3. **我们的方法平均分最高，在六个 setting 中的五个排第一或第二**，但它相对 Workload-fair Random 的优势（三胜三负，平均 +0.01）在单次 run 的波动之内。它稳定多出来的是更新鲜的数据，见下文。
-
-Workload-fair LIFO 有它自己的失败情形。在 Setting 2 里它的总分很高，但有一个 workload 始终没有学会：
-</div>
-
-| Setting 2 | Search-QA | WebShop | Sokoban | Countdown | Total |
-|---|---|---|---|---|---|
-| FIFO | 0.188 | 0.534 | 0.190 | 0.291 | 0.357 |
-| Workload-fair LIFO | **0.058** | 0.540 | 0.209 | 0.587 | 0.432 |
-| Ours | 0.206 | 0.549 | 0.203 | 0.397 | 0.400 |
-
-<div class="lang-en" markdown="1">
-Under Workload-fair LIFO, Search-QA moves only from 0.035 at the start to 0.058, while FIFO and our method both reach about 0.2. Its total is carried by Countdown.
-</div>
-
-<div class="lang-zh" markdown="1">
-在 Workload-fair LIFO 下，Search-QA 只从起点的 0.035 到了 0.058，而 FIFO 和我们的方法都到了 0.2 左右。它的总分是靠 Countdown 撑起来的。
-</div>
-
-### Fairness within Workloads, Measured
-
-<div class="lang-en" markdown="1">
-For each workload we split the trajectories into thirds by return time and look at the slowest third: its share among trained trajectories divided by its share among arrivals (1.0 means no bias against slow trajectories). We also report the average staleness at training time for the fast / middle / slow thirds.
-</div>
-
-<div class="lang-zh" markdown="1">
-我们把每个 workload 的 trajectories 按返回时间分成快、中、慢三份，看最慢的那一份：它在被训练的 trajectories 里的占比，除以它在到达的 trajectories 里的占比（1.0 表示对慢 trajectory 没有偏差）。同时给出快 / 中 / 慢三份在被训练时的平均 staleness。
-</div>
-
-| Setting | Scheduler | Slowest third: trained / arrived | Staleness at training (fast / middle / slow) |
-|---|---|---|---|
-| 5 | FIFO | 1.00 | 251 / 239 / 186 |
-| 5 | Workload-fair Random | 0.96 | 114 / 130 / 125 |
-| 5 | Workload-fair LIFO | 0.55 | 33 / 55 / 65 |
-| 5 | Ours | 0.74 | 36 / 58 / 65 |
-| 6 | FIFO | 1.00 | 242 / 248 / 180 |
-| 6 | Workload-fair Random | 0.98 | 103 / 121 / 110 |
-| 6 | Workload-fair LIFO | 0.66 | 26 / 47 / 58 |
-| 6 | Ours | 0.88 | 33 / 53 / 62 |
-
-<div class="lang-en" markdown="1">
-Workload-fair Random is the most even but trains on data two to three times staler. Workload-fair LIFO is the freshest but under-trains slow trajectories by a third or more. Our method trains on data as fresh as LIFO's while removing roughly half of LIFO's bias against slow trajectories. It does not remove all of it.
-</div>
-
-<div class="lang-zh" markdown="1">
-Workload-fair Random 最均匀，但训练到的数据要旧 2 到 3 倍。Workload-fair LIFO 最新鲜，但慢 trajectory 被训练的比例少了三分之一以上。我们的方法训练到的数据和 LIFO 一样新，同时把 LIFO 对慢 trajectory 的偏差消掉了大约一半，但没有完全消除。
-</div>
-
-### Adding Multi-turn SWE
-
-<div class="lang-en" markdown="1">
-We add multi-turn SWE-smith tasks to the Setting 1 workloads with Qwen3.5-2B, first at 5% of the mix (143 training tasks, 45 held-out tasks) and then at 20% (390 training tasks, 102 held-out tasks, some from repositories never seen in training).
-</div>
-
-<div class="lang-zh" markdown="1">
-我们在 Setting 1 的四个 workload 之外加入多轮的 SWE-smith 任务，模型是 Qwen3.5-2B。先让 SWE 占 5%（143 个训练任务，45 个 held-out 任务），再提高到 20%（390 个训练任务，102 个 held-out 任务，其中一部分来自训练中没有出现过的代码仓库）。
-</div>
-
-| At 1,000 training steps | Total (SWE 5%) | SWE (SWE 5%) | Total (SWE 20%) | SWE (SWE 20%) |
-|---|---|---|---|---|
-| FIFO | 0.523 | 0.581 | 0.525 | 0.705 |
-| Ours, run 1 | **0.680** | 0.569 | **0.657** | 0.764 |
-| Ours, run 2 | **0.637** | 0.442 | **0.678** | 0.682 |
-
-<figure class="fairness-figure">
-  <img src="/assets/img/blog/fairness-async-rl/fig8-swe20.svg" alt="Two line charts for the SWE 20% setting: total validation score and SWE-only validation score against generated prompts, for FIFO and two runs of our method.">
-  <figcaption>
-    <span class="lang-en"><strong>Figure 8.</strong> SWE at 20% of the mix: validation score against the number of generated prompts. Left: total. Right: SWE only.</span>
-    <span class="lang-zh"><strong>图 8.</strong> SWE 占 20% 的 setting：验证分数随生成的 prompt 数的变化。左：总分。右：只看 SWE。</span>
-  </figcaption>
-</figure>
-
-<div class="lang-en" markdown="1">
-The total is clearly higher than FIFO's in both settings: +0.11 to +0.16 at equal training steps, and +0.05 to +0.08 at equal generated data. The lead comes from the other workloads (FrozenLake, Sokoban, Countdown). On SWE itself we see no consistent difference: our runs land on both sides of FIFO, and two runs of our own method differ from each other by about 0.1.
-</div>
-
-<div class="lang-zh" markdown="1">
-两个 setting 里，我们的总分都明显高于 FIFO：同样训练步数下高 0.11 到 0.16，同样生成量下高 0.05 到 0.08。领先来自其他 workload（FrozenLake、Sokoban、Countdown）。SWE 单项上看不出稳定的差别：我们的 run 有的高于 FIFO、有的低于 FIFO，而我们自己两次 run 之间就相差约 0.1。
-</div>
-
-### Ablations
-
-<div class="lang-en" markdown="1">
-We remove one part of the method at a time (one run each, score at 1,000 training steps):
-</div>
-
-<div class="lang-zh" markdown="1">
-每次去掉方法的一个部分，其余不变（各跑一次，第 1,000 步的验证总分）：
-</div>
-
-| Variant | Setting 1 | Setting 5 | Setting 6 |
-|---|---|---|---|
-| Ours (full) | 0.367 | 0.657 | 0.593 |
-| No within-workload clusters | 0.337 | 0.700 | 0.587 |
-| No staleness eviction | 0.343 | 0.663 | 0.601 |
-| No slack range on workload quotas | 0.362 | 0.650 | 0.642 |
-| Hard LIFO inside a cluster | 0.317 | 0.677 | — |
-| FIFO (reference) | 0.198 | 0.567 | 0.517 |
-
-<div class="lang-en" markdown="1">
-Removing any single part changes the score by no more than run-to-run noise, and not in a consistent direction across settings; every variant stays above FIFO. With single runs we cannot attribute the gain to one component. What the data supports is the overall recipe: fairness between workloads, and a preference for fresh data inside each workload.
-
-*Runs with a larger model (Qwen3.5-4B), training curves and cluster visualizations will be added.*
-</div>
-
-<div class="lang-zh" markdown="1">
-去掉任何一个部分，分数的变化都不超过单次 run 的波动，而且在不同 setting 里方向不一致；所有版本都高于 FIFO。在单次 run 的条件下，我们无法把收益归到某一个部件上。数据支持的是整体做法：workload 之间保持公平，workload 内部优先使用新数据。
-
-*更大模型（Qwen3.5-4B）的实验、训练曲线和聚类可视化将在之后补充。*
+*更大模型（Qwen3.5-4B）的结果和聚类可视化将在之后补充。*
 </div>
 
 ## Citing Us
@@ -706,6 +847,29 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
     var savedLang = null;
     try { savedLang = localStorage.getItem("fairness-async-rl-lang"); } catch (e) {}
     setLang(urlLang || savedLang || "en", false);
+
+    document.querySelectorAll(".curve-carousel").forEach(function (car) {
+      var track = car.querySelector(".cc-track");
+      var tabs = car.querySelectorAll(".cc-tab");
+      function cur() { return Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)); }
+      function go(i) {
+        i = Math.max(0, Math.min(tabs.length - 1, i));
+        track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" });
+      }
+      function mark() {
+        var c = cur();
+        tabs.forEach(function (t, i) { t.classList.toggle("active", i === c); });
+      }
+      tabs.forEach(function (t, i) { t.addEventListener("click", function () { go(i); }); });
+      car.querySelectorAll(".cc-arrow").forEach(function (a) {
+        a.addEventListener("click", function () { go(cur() + Number(a.getAttribute("data-dir"))); });
+      });
+      track.addEventListener("scroll", mark);
+      track.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); }
+      });
+    });
 
     buttons.forEach(function (btn) {
       btn.addEventListener("click", function () {

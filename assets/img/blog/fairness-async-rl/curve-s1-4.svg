@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="Helvetica, Arial, sans-serif">
+<rect width="760" height="430" fill="#fff"/>
+<text x="58" y="26" font-size="16" font-weight="700" fill="#222">Setting 1 · Countdown (30% of the mix)</text>
+<line x1="58" x2="86" y1="46" y2="46" stroke="#8f8f8f" stroke-width="2.2" stroke-linecap="round"/><text x="92" y="50" font-size="12.5" fill="#333">FIFO</text>
+<line x1="263" x2="291" y1="46" y2="46" stroke="#7fb2d9" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="5 4"/><text x="297" y="50" font-size="12.5" fill="#333">Random</text>
+<line x1="468" x2="496" y1="46" y2="46" stroke="#b9b9b9" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/><text x="502" y="50" font-size="12.5" fill="#333">Workload-fair FIFO</text>
+<line x1="58" x2="86" y1="66" y2="66" stroke="#3f78b5" stroke-width="1.6" stroke-linecap="round"/><text x="92" y="70" font-size="12.5" fill="#333">Workload-fair Random</text>
+<line x1="263" x2="291" y1="66" y2="66" stroke="#e2a23b" stroke-width="1.6" stroke-linecap="round"/><text x="297" y="70" font-size="12.5" fill="#333">Workload-fair LIFO</text>
+<line x1="468" x2="496" y1="66" y2="66" stroke="#B8005F" stroke-width="2.8" stroke-linecap="round"/><text x="502" y="70" font-size="12.5" fill="#333">Ours</text>
+<line x1="58" x2="736" y1="382.0" y2="382.0" stroke="#888"/><text x="50" y="386.0" font-size="12" fill="#555" text-anchor="end">0.00</text>
+<line x1="58" x2="736" y1="309.5" y2="309.5" stroke="#e8e8e8"/><text x="50" y="313.5" font-size="12" fill="#555" text-anchor="end">0.20</text>
+<line x1="58" x2="736" y1="237.0" y2="237.0" stroke="#e8e8e8"/><text x="50" y="241.0" font-size="12" fill="#555" text-anchor="end">0.40</text>
+<line x1="58" x2="736" y1="164.5" y2="164.5" stroke="#e8e8e8"/><text x="50" y="168.5" font-size="12" fill="#555" text-anchor="end">0.60</text>
+<line x1="58" x2="736" y1="92.0" y2="92.0" stroke="#e8e8e8"/><text x="50" y="96.0" font-size="12" fill="#555" text-anchor="end">0.80</text>
+<text x="58.0" y="400" font-size="12" fill="#555" text-anchor="middle">0</text>
+<text x="227.5" y="400" font-size="12" fill="#555" text-anchor="middle">250</text>
+<text x="397.0" y="400" font-size="12" fill="#555" text-anchor="middle">500</text>
+<text x="566.5" y="400" font-size="12" fill="#555" text-anchor="middle">750</text>
+<text x="736.0" y="400" font-size="12" fill="#555" text-anchor="middle">1,000</text>
+<text x="397.0" y="422" font-size="12.5" fill="#555" text-anchor="middle">Training step</text>
+<text x="16" y="237.0" font-size="12.5" fill="#555" text-anchor="middle" transform="rotate(-90 16 237.0)">Training reward</text>
+<path d="M75.0,355.6 L108.8,317.4 L142.8,306.1 L176.7,330.4 L210.6,338.6 L244.4,336.9 L278.4,356.9 L312.2,320.4 L346.1,327.3 L380.1,342.2 L413.9,343.7 L447.9,351.4 L481.8,306.4 L515.6,350.0 L549.5,342.3 L583.5,321.9 L617.4,290.4 L651.2,315.4 L685.1,337.8 L719.0,312.1 " fill="none" stroke="#8f8f8f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.0,350.5 L108.8,292.6 L142.8,270.0 L176.7,268.7 L210.6,251.4 L244.4,266.3 L278.4,251.4 L312.2,249.1 L346.1,239.6 L380.1,238.0 L413.9,255.8 L447.9,243.5 L481.8,247.9 L515.6,230.9 L549.5,217.1 L583.5,227.8 L617.4,219.6 L651.2,219.7 L685.1,230.5 L719.0,247.1 " fill="none" stroke="#7fb2d9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>
+<path d="M75.0,356.7 L108.8,324.6 L142.8,290.8 L176.7,282.7 L210.6,264.1 L244.4,257.5 L278.4,261.2 L312.2,240.8 L346.1,250.8 L380.1,236.3 L413.9,242.8 L447.9,250.7 L481.8,233.0 L515.6,233.7 L549.5,222.6 L583.5,229.5 L617.4,238.8 L651.2,211.5 L685.1,228.4 L719.0,220.8 " fill="none" stroke="#b9b9b9" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 3"/>
+<path d="M75.0,351.3 L108.8,299.6 L142.8,274.5 L176.7,278.3 L210.6,276.3 L244.4,262.0 L278.4,252.9 L312.2,241.1 L346.1,243.5 L380.1,233.1 L413.9,244.4 L447.9,236.9 L481.8,232.4 L515.6,228.5 L549.5,219.6 L583.5,229.1 L617.4,216.5 L651.2,215.5 L685.1,221.1 L719.0,252.3 " fill="none" stroke="#3f78b5" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.0,375.0 L108.8,369.9 L142.8,324.9 L176.7,292.7 L210.6,271.9 L244.4,258.3 L278.4,260.6 L312.2,251.5 L346.1,244.0 L380.1,248.4 L413.9,249.2 L447.9,245.1 L481.8,236.7 L515.6,222.8 L549.5,211.6 L583.5,232.0 L617.4,213.2 L651.2,204.6 L685.1,211.6 L719.0,241.1 " fill="none" stroke="#e2a23b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.0,356.2 L108.8,293.8 L142.8,308.7 L176.7,289.1 L210.6,254.0 L244.4,233.5 L278.4,245.7 L312.2,232.9 L346.1,217.7 L380.1,195.7 L413.9,207.4 L447.9,194.7 L481.8,187.2 L515.6,186.3 L549.5,163.2 L583.5,192.3 L617.4,167.0 L651.2,152.6 L685.1,162.3 L719.0,191.2 " fill="none" stroke="#B8005F" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

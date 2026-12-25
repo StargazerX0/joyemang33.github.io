@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="Helvetica, Arial, sans-serif">
+<rect width="760" height="430" fill="#fff"/>
+<text x="58" y="26" font-size="16" font-weight="700" fill="#222">SWE 20% · FrozenLake (32% of the mix)</text>
+<line x1="58" x2="86" y1="46" y2="46" stroke="#8f8f8f" stroke-width="2.2" stroke-linecap="round"/><text x="92" y="50" font-size="12.5" fill="#333">FIFO</text>
+<line x1="263" x2="291" y1="46" y2="46" stroke="#B8005F" stroke-width="2.8" stroke-linecap="round"/><text x="297" y="50" font-size="12.5" fill="#333">Ours (run 1)</text>
+<line x1="468" x2="496" y1="46" y2="46" stroke="#B8005F" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 4"/><text x="502" y="50" font-size="12.5" fill="#333">Ours (run 2)</text>
+<line x1="58" x2="736" y1="382.0" y2="382.0" stroke="#888"/><text x="50" y="386.0" font-size="12" fill="#555" text-anchor="end">0.00</text>
+<line x1="58" x2="736" y1="309.5" y2="309.5" stroke="#e8e8e8"/><text x="50" y="313.5" font-size="12" fill="#555" text-anchor="end">0.20</text>
+<line x1="58" x2="736" y1="237.0" y2="237.0" stroke="#e8e8e8"/><text x="50" y="241.0" font-size="12" fill="#555" text-anchor="end">0.40</text>
+<line x1="58" x2="736" y1="164.5" y2="164.5" stroke="#e8e8e8"/><text x="50" y="168.5" font-size="12" fill="#555" text-anchor="end">0.60</text>
+<line x1="58" x2="736" y1="92.0" y2="92.0" stroke="#e8e8e8"/><text x="50" y="96.0" font-size="12" fill="#555" text-anchor="end">0.80</text>
+<text x="58.0" y="400" font-size="12" fill="#555" text-anchor="middle">0</text>
+<text x="227.5" y="400" font-size="12" fill="#555" text-anchor="middle">250</text>
+<text x="397.0" y="400" font-size="12" fill="#555" text-anchor="middle">500</text>
+<text x="566.5" y="400" font-size="12" fill="#555" text-anchor="middle">750</text>
+<text x="736.0" y="400" font-size="12" fill="#555" text-anchor="middle">1,000</text>
+<text x="397.0" y="422" font-size="12.5" fill="#555" text-anchor="middle">Training step</text>
+<text x="16" y="237.0" font-size="12.5" fill="#555" text-anchor="middle" transform="rotate(-90 16 237.0)">Training reward</text>
+<path d="M75.0,355.6 L108.8,313.0 L142.8,308.4 L176.7,322.1 L210.6,314.5 L244.4,304.5 L278.4,294.4 L312.2,302.8 L346.1,304.4 L380.1,298.5 L413.9,270.4 L447.9,194.0 L481.8,205.4 L515.6,200.1 L549.5,151.1 L583.5,158.8 L617.4,168.4 L651.2,177.0 L685.1,180.8 L719.0,185.9 " fill="none" stroke="#8f8f8f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.0,359.1 L108.8,324.2 L142.8,307.4 L176.7,302.3 L210.6,300.9 L244.4,294.0 L278.4,290.6 L312.2,217.4 L346.1,183.3 L380.1,142.6 L413.9,137.0 L447.9,149.2 L481.8,129.5 L515.6,130.2 L549.5,123.1 L583.5,124.5 L617.4,135.6 L651.2,144.1 L685.1,123.1 L719.0,131.3 " fill="none" stroke="#B8005F" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M75.0,360.6 L108.8,337.1 L142.8,301.9 L176.7,305.3 L210.6,298.2 L244.4,290.1 L278.4,287.3 L312.2,216.8 L346.1,166.2 L380.1,153.8 L413.9,146.6 L447.9,122.7 L481.8,122.4 L515.6,129.1 L549.5,116.3 L583.5,110.8 L617.4,115.1 L651.2,133.3 L685.1,99.2 L719.0,124.6 " fill="none" stroke="#B8005F" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+</svg>
