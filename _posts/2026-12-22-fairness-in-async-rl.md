@@ -215,19 +215,23 @@ toc:
   .setting-bar {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
     gap: 0.3rem;
     margin-bottom: 0.65rem;
   }
   .setting-btn {
+    flex: 1 1 auto;
+    text-align: center;
     border: 1px solid var(--global-divider-color, #dcdad6);
     background: transparent;
     color: var(--global-text-color-light, #666);
     font-family: inherit;
-    font-size: 0.79rem;
+    font-size: 0.77rem;
     line-height: 1.35;
-    padding: 0.24rem 0.62rem;
+    padding: 0.24rem 0.45rem;
     border-radius: 5px;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   }
   .setting-btn:hover:not(.active) {
@@ -874,7 +878,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted validation scores on held-out prompts (best per row in bold; two runs shown for Ours on SWE).</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE).</span>
     <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run）。</span>
   </p>
 </div>
@@ -898,7 +902,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     <div class="metric-val">36–65 <span style="font-size:0.8rem;font-weight:400;">ver. old</span></div>
     <div class="metric-sub">
       <span class="lang-en"><strong>74%</strong> slow-trajectory share trained — fresh and balanced</span>
-      <span class="lang-zh">慢轨迹训练占比达到达比例的 <strong>74%</strong> —— 兼顾新鲜与公平</span>
+      <span class="lang-zh">慢轨迹训练占比为到达比例的 <strong>74%</strong> —— 兼顾新鲜与公平</span>
     </div>
   </div>
   <div class="metric-box">
@@ -977,12 +981,12 @@ Explore all six benchmark settings below—switch settings along the top bar and
 
 <div class="curve-explorer" id="setting-explorer">
   <div class="setting-bar" role="tablist" aria-label="Select experimental setting">
-    <button type="button" class="setting-btn active" data-setting="s1">S1 · Base (0.6B)</button>
-    <button type="button" class="setting-btn" data-setting="s2">S2 · WebShop (0.6B)</button>
-    <button type="button" class="setting-btn" data-setting="s3">S3 · Slow 70% (0.6B)</button>
-    <button type="button" class="setting-btn" data-setting="s4">S4 · GSM8K 2k (0.6B)</button>
-    <button type="button" class="setting-btn" data-setting="s5">S5 · Base (2B)</button>
-    <button type="button" class="setting-btn" data-setting="s6">S6 · Slow 70% (2B)</button>
+    <button type="button" class="setting-btn active" data-setting="s1">S1 · Base</button>
+    <button type="button" class="setting-btn" data-setting="s2">S2 · WebShop</button>
+    <button type="button" class="setting-btn" data-setting="s3">S3 · Slow 70%</button>
+    <button type="button" class="setting-btn" data-setting="s4">S4 · GSM8K 2k</button>
+    <button type="button" class="setting-btn" data-setting="s5">S5 · 2B Base</button>
+    <button type="button" class="setting-btn" data-setting="s6">S6 · 2B Slow</button>
   </div>
   <div class="cc-frame">
     <img id="se-img" class="cc-single-img" src="/assets/img/blog/fairness-async-rl/curve-s1-0.svg?v=2" alt="Setting 1 (Qwen3-0.6B): Total training reward.">
