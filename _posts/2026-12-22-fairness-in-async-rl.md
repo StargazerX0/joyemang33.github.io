@@ -925,10 +925,10 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
 
 <div class="exp-footnote">
   <div class="lang-en" markdown="1">
-  *Ablation note:* Removing any single component (clustering, eviction, quota slack, or Soft LIFO) shifts the score within single-run variance. Larger-scale results (Qwen3.5-4B) and cluster visualizations will be added soon.
+  *Ablation note:* Removing any single component (clustering, eviction, quota slack, or Soft LIFO) shifts the score within single-run variance.
   </div>
   <div class="lang-zh" markdown="1">
-  *消融说明：* 单独去掉任一模块（聚类、淘汰、配额浮动或 Soft LIFO），分数变动均落在单次 run 的波动范围内。更大规模模型（Qwen3.5-4B）结果与聚类可视化将在后续补充。
+  *消融说明：* 单独去掉任一模块（聚类、淘汰、配额浮动或 Soft LIFO），分数变动均落在单次 run 的波动范围内。
   </div>
 </div>
 
