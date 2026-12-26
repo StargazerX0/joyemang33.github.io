@@ -1028,9 +1028,9 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
       <tr class="midrule">
         <td class="nowrap">SWE (20%)</td>
         <td class="num">0.525</td>
+        <td class="num">0.632</td>
         <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
+        <td class="num">0.644</td>
         <td class="num">—</td>
         <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
       </tr>
