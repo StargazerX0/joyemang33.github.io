@@ -1057,9 +1057,9 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.688</td>
         <td class="num">—</td>
         <td class="num">—</td>
-        <td class="num">—</td>
+        <td class="num"><strong>0.773</strong></td>
         <td class="num">0.761</td>
-        <td class="num col-ours"><strong>0.772</strong></td>
+        <td class="num col-ours">0.772</td>
       </tr>
       <tr class="midrule row-summary">
         <td class="nowrap">Mean (1–6)</td>
@@ -1351,8 +1351,8 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         },
         swe4b: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Ours (0.772) and Workload-fair LIFO (0.761) both lead FIFO (0.688) on the total at 1,000 steps, with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself all three are equal: the 4B model saturates these tasks at about 0.91–0.92 under any of these schedulers.",
-          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 1,000 步时 Ours（0.772）与 Workload-fair LIFO（0.761）的总分都领先 FIFO（0.688），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项三者持平：4B 模型在这几种调度下都把这批任务学到约 0.91–0.92 的上限。"
+          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772) and Workload-fair LIFO (0.761) are level and all lead FIFO (0.688) on the total at 1,000 steps, with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself all four are equal: the 4B model saturates these tasks at about 0.91–0.94 under any of these schedulers.",
+          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 1,000 步时 Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）总分持平，都领先 FIFO（0.688），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项四者持平：4B 模型在这几种调度下都把这批任务学到约 0.91–0.94 的上限。"
         },
         swe: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
@@ -1573,7 +1573,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         if (curveData) renderChart();
       };
       renderExplorer();
-      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=3")
+      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=4")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (data) {
