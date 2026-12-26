@@ -1038,7 +1038,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">7</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
-        <td class="num">—</td>
+        <td class="num">0.540</td>
         <td class="num">0.731</td>
         <td class="num">0.684</td>
         <td class="num col-ours"><strong>0.734</strong></td>
@@ -1047,7 +1047,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">8</td>
         <td class="num">0.567</td>
         <td class="num">0.659</td>
-        <td class="num">—</td>
+        <td class="num">0.539</td>
         <td class="num">0.644</td>
         <td class="num"><strong>0.672</strong></td>
         <td class="num col-ours">0.663</td>
@@ -1058,7 +1058,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">—</td>
         <td class="num">—</td>
         <td class="num">—</td>
-        <td class="num">—</td>
+        <td class="num">0.761</td>
         <td class="num col-ours"><strong>0.772</strong></td>
       </tr>
       <tr class="midrule row-summary">
@@ -1346,13 +1346,13 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         },
         s8: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 8 (70% Slow Workloads, Qwen3.5-4B):</strong> Every scheduler that avoids oldest-first lands within 0.03 of the others (0.644–0.672) and about 0.10 above FIFO (0.567); with slow workloads in the majority the 4B model does not separate them further.",
-          zh: "<strong>Setting 8（慢任务占 70%，Qwen3.5-4B）：</strong> 所有避免 oldest-first 的方法彼此相差不超过 0.03（0.644–0.672），都比 FIFO（0.567）高约 0.10；慢任务占多数时，4B 模型上这几种方法拉不开差距。"
+          en: "<strong>Setting 8 (70% Slow Workloads, Qwen3.5-4B):</strong> Every scheduler that avoids oldest-first lands within 0.03 of the others (0.644–0.672) and about 0.10 above FIFO (0.567), while Workload-fair FIFO is the lowest (0.539); with slow workloads in the majority the 4B model does not separate them further.",
+          zh: "<strong>Setting 8（慢任务占 70%，Qwen3.5-4B）：</strong> 所有避免 oldest-first 的方法彼此相差不超过 0.03（0.644–0.672），都比 FIFO（0.567）高约 0.10，Workload-fair FIFO 最低（0.539）；慢任务占多数时，4B 模型上这几种方法拉不开差距。"
         },
         swe4b: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Ours leads FIFO on the total (0.772 vs. 0.688 at 1,000 steps), with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself the two are equal: the 4B model saturates these tasks at about 0.92 under either scheduler.",
-          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 总分 Ours 领先 FIFO（1,000 步时 0.772 vs. 0.688），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项两者持平：4B 模型在两种调度下都把这批任务学到约 0.92 的上限。"
+          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Ours (0.772) and Workload-fair LIFO (0.761) both lead FIFO (0.688) on the total at 1,000 steps, with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself all three are equal: the 4B model saturates these tasks at about 0.91–0.92 under any of these schedulers.",
+          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 1,000 步时 Ours（0.772）与 Workload-fair LIFO（0.761）的总分都领先 FIFO（0.688），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项三者持平：4B 模型在这几种调度下都把这批任务学到约 0.91–0.92 的上限。"
         },
         swe: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
@@ -1573,7 +1573,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         if (curveData) renderChart();
       };
       renderExplorer();
-      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=2")
+      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=3")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (data) {
