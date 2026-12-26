@@ -1031,7 +1031,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.632</td>
         <td class="num">—</td>
         <td class="num">0.644</td>
-        <td class="num">—</td>
+        <td class="num">0.672</td>
         <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
       </tr>
       <tr class="midrule">
