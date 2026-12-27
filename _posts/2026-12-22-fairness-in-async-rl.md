@@ -920,14 +920,29 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
         <td>Search-QA 35% · FrozenLake 35% · Sokoban 20% · Countdown 10%</td>
       </tr>
       <tr class="midrule">
+        <td class="nowrap"><strong>SWE</strong></td>
+        <td class="nowrap">Qwen3.5-2B</td>
+        <td>Setting 1 workloads 80% · multi-turn SWE-smith 20%</td>
+      </tr>
+      <tr class="midrule">
         <td class="nowrap"><strong>7</strong></td>
         <td class="nowrap">Qwen3.5-4B</td>
         <td>Same as Setting 1</td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap"><strong>SWE</strong></td>
-        <td class="nowrap">Qwen3.5-2B</td>
-        <td>Setting 1 workloads 80% · multi-turn SWE-smith 20%</td>
+        <td class="nowrap"><strong>8</strong></td>
+        <td class="nowrap">Qwen3.5-4B</td>
+        <td>Same as Setting 6</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap"><strong>SWE (4B)</strong></td>
+        <td class="nowrap">Qwen3.5-4B</td>
+        <td>Same as SWE</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap"><strong>9</strong></td>
+        <td class="nowrap">Qwen3.5-9B</td>
+        <td>Same as Setting 7 (runs in progress)</td>
       </tr>
     </tbody>
   </table>
@@ -954,6 +969,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <th class="nowrap">Setting</th>
         <th class="num">FIFO</th>
         <th class="num">Random</th>
+        <th class="num">Window<br>FIFO</th>
         <th class="num">Workload-fair<br>FIFO</th>
         <th class="num">Workload-fair<br>Random</th>
         <th class="num">Workload-fair<br>LIFO</th>
@@ -965,6 +981,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">1</td>
         <td class="num">0.198</td>
         <td class="num">0.278</td>
+        <td class="num">0.290</td>
         <td class="num">0.305</td>
         <td class="num">0.291</td>
         <td class="num">0.300</td>
@@ -974,6 +991,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
         <td class="num">0.423</td>
+        <td class="num">—</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
         <td class="num">0.432</td>
@@ -983,6 +1001,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
         <td class="num">0.298</td>
+        <td class="num">—</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
         <td class="num">0.323</td>
@@ -992,6 +1011,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">4</td>
         <td class="num">0.553</td>
         <td class="num">0.538</td>
+        <td class="num">—</td>
         <td class="num">0.491</td>
         <td class="num">0.540</td>
         <td class="num">0.556</td>
@@ -1001,6 +1021,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
         <td class="num">0.596</td>
+        <td class="num">—</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
         <td class="num">0.642</td>
@@ -1010,33 +1031,67 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
+        <td class="num">—</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
         <td class="num">0.572</td>
         <td class="num col-ours">0.593</td>
       </tr>
       <tr class="midrule">
+        <td class="nowrap">SWE (20%)</td>
+        <td class="num">0.525</td>
+        <td class="num">0.632</td>
+        <td class="num">0.648</td>
+        <td class="num">0.646</td>
+        <td class="num">0.644</td>
+        <td class="num">0.672</td>
+        <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
+      </tr>
+      <tr class="midrule">
         <td class="nowrap">7</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
-        <td class="num">—</td>
+        <td class="num">0.712</td>
+        <td class="num">0.540</td>
         <td class="num">0.731</td>
         <td class="num">0.684</td>
         <td class="num col-ours"><strong>0.734</strong></td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap">SWE (20%)</td>
-        <td class="num">0.525</td>
+        <td class="nowrap">8</td>
+        <td class="num">0.567</td>
+        <td class="num">0.659</td>
+        <td class="num">0.646</td>
+        <td class="num">0.539</td>
+        <td class="num">0.644</td>
+        <td class="num"><strong>0.672</strong></td>
+        <td class="num col-ours">0.663</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">SWE (4B)</td>
+        <td class="num">0.688</td>
+        <td class="num">0.716</td>
         <td class="num">—</td>
         <td class="num">—</td>
+        <td class="num"><strong>0.773</strong></td>
+        <td class="num">0.761</td>
+        <td class="num col-ours">0.772</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">9 (9B)</td>
+        <td class="num">0.689</td>
+        <td class="num">0.738</td>
+        <td class="num">0.719</td>
         <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
+        <td class="num"><strong>0.754</strong></td>
+        <td class="num">0.739</td>
+        <td class="num col-ours">0.747</td>
       </tr>
       <tr class="midrule row-summary">
         <td class="nowrap">Mean (1–6)</td>
         <td class="num">0.423</td>
         <td class="num">0.438</td>
+        <td class="num">—</td>
         <td class="num">0.419</td>
         <td class="num">0.477</td>
         <td class="num">0.471</td>
@@ -1045,8 +1100,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run).</span>
-    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions, with the same release budget as Ours.</span>
+    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout，release budget 与我们的方法相同。</span>
   </p>
 </div>
 
@@ -1062,11 +1117,11 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
 ### Learning Curves
 
 <div class="lang-en" markdown="1">
-Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all eight settings (Settings 1–7 and multi-turn SWE).
+Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all ten settings (Settings 1–8 and the two multi-turn SWE mixes).
 </div>
 
 <div class="lang-zh" markdown="1">
-点击下方按钮可切换全部八组实验配置（Setting 1–7 与多轮 SWE）、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
+点击下方按钮可切换全部十组实验配置（Setting 1–8 与两组多轮 SWE）、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
@@ -1084,8 +1139,10 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
         <button type="button" class="seg-btn" data-setting="s4">4</button>
         <button type="button" class="seg-btn" data-setting="s5">5</button>
         <button type="button" class="seg-btn" data-setting="s6">6</button>
-        <button type="button" class="seg-btn" data-setting="s7">7</button>
         <button type="button" class="seg-btn" data-setting="swe">SWE</button>
+        <button type="button" class="seg-btn" data-setting="s7">7</button>
+        <button type="button" class="seg-btn" data-setting="s8">8</button>
+        <button type="button" class="seg-btn" data-setting="swe4b">SWE (4B)</button>
       </div>
     </div>
     <div class="ctrl-row">
@@ -1314,6 +1371,16 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           en: "<strong>Setting 7 (Base Mix, Qwen3.5-4B):</strong> Scaling to 4B preserves the ranking: Ours (0.734) and Workload-fair Random (0.731) stay well ahead of FIFO (0.616), and finish the 24k-group budget nearly an hour faster.",
           zh: "<strong>Setting 7（基础混合，Qwen3.5-4B）：</strong> 扩展到 4B 后排序不变：Ours（0.734）与 Workload-fair Random（0.731）大幅领先 FIFO（0.616），且完成 24k 组生成预算比 FIFO 快近一小时。"
         },
+        s8: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
+          en: "<strong>Setting 8 (70% Slow Workloads, Qwen3.5-4B):</strong> Every scheduler that avoids oldest-first lands within 0.03 of the others (0.644–0.672) and about 0.10 above FIFO (0.567), while Workload-fair FIFO is the lowest (0.539); with slow workloads in the majority the 4B model does not separate them further.",
+          zh: "<strong>Setting 8（慢任务占 70%，Qwen3.5-4B）：</strong> 所有避免 oldest-first 的方法彼此相差不超过 0.03（0.644–0.672），都比 FIFO（0.567）高约 0.10，Workload-fair FIFO 最低（0.539）；慢任务占多数时，4B 模型上这几种方法拉不开差距。"
+        },
+        swe4b: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
+          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772) and Workload-fair LIFO (0.761) are level and all lead FIFO (0.688) and plain Random (0.716) on the total at 1,000 steps, with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself all four are equal: the 4B model saturates these tasks at about 0.91–0.94 under any of these schedulers.",
+          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 1,000 步时 Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）总分持平，都领先 FIFO（0.688）和普通 Random（0.716），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项四者持平：4B 模型在这几种调度下都把这批任务学到约 0.91–0.94 的上限。"
+        },
         swe: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
           en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-2B):</strong> Both runs of Ours open a wide lead over FIFO (0.657 / 0.678 vs. 0.525) across FrozenLake, Sokoban, and Countdown, while matching FIFO on SWE itself.",
@@ -1512,7 +1579,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         });
         if (curveData) {
           renderChart();
-        } else if (seFallback && curS !== "s7") {
+        } else if (seFallback && curS !== "s7" && curS !== "s8" && curS !== "swe4b") {
           seFallback.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=5";
         }
       }
@@ -1533,7 +1600,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         if (curveData) renderChart();
       };
       renderExplorer();
-      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=1")
+      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=5")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (data) {
