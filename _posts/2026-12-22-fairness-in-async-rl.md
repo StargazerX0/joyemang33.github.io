@@ -1031,7 +1031,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
-        <td class="num">—</td>
+        <td class="num">0.549</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
         <td class="num">0.572</td>
@@ -1100,8 +1100,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions, with the same release budget as Ours.</span>
-    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout，release budget 与我们的方法相同。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96), with the same release budget as Ours.</span>
+    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96），release budget 与我们的方法相同。</span>
   </p>
 </div>
 
