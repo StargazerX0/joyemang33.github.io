@@ -942,7 +942,12 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
       <tr class="midrule">
         <td class="nowrap"><strong>9</strong></td>
         <td class="nowrap">Qwen3.5-9B</td>
-        <td>Same as Setting 7 (runs in progress)</td>
+        <td>Same as Setting 7</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap"><strong>SWE (9B)</strong></td>
+        <td class="nowrap">Qwen3.5-9B</td>
+        <td>Same as SWE (runs in progress)</td>
       </tr>
     </tbody>
   </table>
@@ -1021,7 +1026,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
         <td class="num">0.596</td>
-        <td class="num">—</td>
+        <td class="num">0.500</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
         <td class="num">0.642</td>
@@ -1031,7 +1036,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
-        <td class="num">—</td>
+        <td class="num">0.549</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
         <td class="num">0.572</td>
@@ -1082,10 +1087,20 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.689</td>
         <td class="num">0.738</td>
         <td class="num">0.719</td>
-        <td class="num">—</td>
+        <td class="num">0.690</td>
         <td class="num"><strong>0.754</strong></td>
         <td class="num">0.739</td>
         <td class="num col-ours">0.747</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">SWE (9B)</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num">—</td>
+        <td class="num col-ours">0.784</td>
       </tr>
       <tr class="midrule row-summary">
         <td class="nowrap">Mean (1–6)</td>
@@ -1100,8 +1115,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions, with the same release budget as Ours.</span>
-    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout，release budget 与我们的方法相同。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96), with the same release budget as Ours.</span>
+    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96），release budget 与我们的方法相同。</span>
   </p>
 </div>
 
