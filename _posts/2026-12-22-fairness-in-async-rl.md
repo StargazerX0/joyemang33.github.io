@@ -969,6 +969,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <th class="nowrap">Setting</th>
         <th class="num">FIFO</th>
         <th class="num">Random</th>
+        <th class="num">Window<br>FIFO</th>
         <th class="num">Workload-fair<br>FIFO</th>
         <th class="num">Workload-fair<br>Random</th>
         <th class="num">Workload-fair<br>LIFO</th>
@@ -980,6 +981,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">1</td>
         <td class="num">0.198</td>
         <td class="num">0.278</td>
+        <td class="num">0.290</td>
         <td class="num">0.305</td>
         <td class="num">0.291</td>
         <td class="num">0.300</td>
@@ -989,6 +991,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
         <td class="num">0.423</td>
+        <td class="num">—</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
         <td class="num">0.432</td>
@@ -998,6 +1001,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
         <td class="num">0.298</td>
+        <td class="num">—</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
         <td class="num">0.323</td>
@@ -1007,6 +1011,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">4</td>
         <td class="num">0.553</td>
         <td class="num">0.538</td>
+        <td class="num">—</td>
         <td class="num">0.491</td>
         <td class="num">0.540</td>
         <td class="num">0.556</td>
@@ -1016,6 +1021,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
         <td class="num">0.596</td>
+        <td class="num">—</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
         <td class="num">0.642</td>
@@ -1025,6 +1031,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
+        <td class="num">—</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
         <td class="num">0.572</td>
@@ -1034,6 +1041,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">SWE (20%)</td>
         <td class="num">0.525</td>
         <td class="num">0.632</td>
+        <td class="num">0.648</td>
         <td class="num">0.646</td>
         <td class="num">0.644</td>
         <td class="num">0.672</td>
@@ -1043,6 +1051,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">7</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
+        <td class="num">0.712</td>
         <td class="num">0.540</td>
         <td class="num">0.731</td>
         <td class="num">0.684</td>
@@ -1052,6 +1061,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">8</td>
         <td class="num">0.567</td>
         <td class="num">0.659</td>
+        <td class="num">0.646</td>
         <td class="num">0.539</td>
         <td class="num">0.644</td>
         <td class="num"><strong>0.672</strong></td>
@@ -1062,6 +1072,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.688</td>
         <td class="num">0.716</td>
         <td class="num">—</td>
+        <td class="num">—</td>
         <td class="num"><strong>0.773</strong></td>
         <td class="num">0.761</td>
         <td class="num col-ours">0.772</td>
@@ -1070,6 +1081,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">9 (9B)</td>
         <td class="num">0.689</td>
         <td class="num">0.738</td>
+        <td class="num">0.719</td>
         <td class="num">—</td>
         <td class="num"><strong>0.754</strong></td>
         <td class="num">0.739</td>
@@ -1079,6 +1091,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">Mean (1–6)</td>
         <td class="num">0.423</td>
         <td class="num">0.438</td>
+        <td class="num">—</td>
         <td class="num">0.419</td>
         <td class="num">0.477</td>
         <td class="num">0.471</td>
@@ -1087,8 +1100,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run).</span>
-    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions, with the same release budget as Ours.</span>
+    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout，release budget 与我们的方法相同。</span>
   </p>
 </div>
 
