@@ -1094,13 +1094,13 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
       </tr>
       <tr class="midrule">
         <td class="nowrap">SWE (9B)</td>
+        <td class="num">0.753</td>
         <td class="num">—</td>
         <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num">—</td>
-        <td class="num col-ours">0.784</td>
+        <td class="num">0.771</td>
+        <td class="num">0.777</td>
+        <td class="num"><strong>0.784</strong></td>
+        <td class="num col-ours"><strong>0.784</strong></td>
       </tr>
       <tr class="midrule row-summary">
         <td class="nowrap">Mean (1–6)</td>
