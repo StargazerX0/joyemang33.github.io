@@ -947,7 +947,7 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
       <tr class="midrule">
         <td class="nowrap"><strong>SWE (9B)</strong></td>
         <td class="nowrap">Qwen3.5-9B</td>
-        <td>Same as SWE (runs in progress)</td>
+        <td>Same as SWE</td>
       </tr>
     </tbody>
   </table>
@@ -1095,7 +1095,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
       <tr class="midrule">
         <td class="nowrap">SWE (9B)</td>
         <td class="num">0.753</td>
-        <td class="num">—</td>
+        <td class="num">0.770</td>
         <td class="num">0.758</td>
         <td class="num">0.771</td>
         <td class="num">0.777</td>
