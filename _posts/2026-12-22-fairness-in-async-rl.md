@@ -841,21 +841,21 @@ At each step, our scheduler builds a training batch in four steps:
 <div class="lang-zh" markdown="1">
 每一步训练时，scheduler 按以下四步从 buffer 中选出一个 batch：
 
-1. **过期淘汰。** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
-2. **跨 Workload 配额。** 按目标比例 $$p_j$$ 分配配额，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则等待慢任务。
-3. **Workload 内双特征聚类。** 用标准化的**带符号 advantage** 与**对数生成时间**做 $$K$$-means 聚类，按各簇近期到达占比分配配额。
-4. **簇内 Soft LIFO。** 在簇 $$c$$（配额 $$b_c$$）内按新鲜度排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
+1. **Staleness eviction。** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
+2. **Between-workload quotas。** 按目标比例 $$p_j$$ 分配每个 workload 的配额，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则等待慢的 workload。
+3. **Within-workload clustering。** 用标准化的 **signed advantage** 和 **log generation time** 做 $$K$$-means 聚类，按各个 cluster 的近期到达比例分配配额。
+4. **Within-cluster Soft LIFO。** 在 cluster $$c$$（配额 $$b_c$$）内按 freshness 排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
 {: .recipe-list}
 </div>
 
 ## Experiments
 
 <div class="lang-en" markdown="1">
-Now let us test these ideas in a real AsyncRL setup. We train with GRPO-style group-centered policy gradients using [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/) toward the sampler policy. For a token $$y$$ with staleness $$a$$, the per-token loss is:
+We train with GRPO with [Score Centering](https://arxiv.org/abs/2609.20807) and a staleness-scaled [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/) toward the sampler policy. For a token $$y$$ with staleness $$a$$, the per-token loss is:
 </div>
 
 <div class="lang-zh" markdown="1">
-下面我们把前面的想法放到真实的 AsyncRL 系统里测一测。训练算法用的是 GRPO 风格的组内中心化 policy gradient，加上 [Score Centering](https://arxiv.org/abs/2609.20807) 和按 staleness 缩放的 [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/)。对 staleness 为 $$a$$ 的 token $$y$$，单 token loss 写成：
+我们训练用 GRPO with [Score Centering](https://arxiv.org/abs/2609.20807) + 按 staleness 缩放的 [KL penalty](https://normaluhr.github.io/en/p/score-function-centering-kl/)。对 staleness 为 $$a$$ 的 token $$y$$，单 token loss 为：
 </div>
 
 $$
@@ -868,19 +868,19 @@ $$
 $$
 
 <div class="lang-en" markdown="1">
-Here $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs, and advantages are group-centered without std normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, with group size 8. Each step trains on 128 trajectories (16 prompt groups × 8) using SGD (`lr = 0.02`, grad-norm clip `1.0`, temperature `1.0`).
+Here $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs, and advantages are group-centered without std normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, with group size 8. Each step uses a batch size of 128 trajectories (16 prompt groups × 8), optimized with SGD (`lr = 0.02`, grad-norm clip `1.0`, temperature `1.0`).
 
-On the system side, each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/) and 3 vLLM samplers), with generation held at ~1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To mimic real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
+Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
 
-To test a harder multi-turn workload, Settings 7, 10, and 12 mix in 20% software-engineering tasks built from [SWE-smith](https://github.com/SWE-bench/SWE-smith) (up to 10 turns in Docker, scored by unit tests). After verifying gold patches and filtering for Qwen3.5-2B solvability (≥2/16 pass rate across 58 Python repos), we keep **390 training tasks** (48 repos) and a disjoint held-out eval set (`avg@16`): **45 tasks** in Setting 7 (32 seen, 13 unseen repos), expanded to **102 tasks** across 39 repos in Settings 10 and 12 (61 seen, 41 unseen).
+For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software-engineering tasks built from [SWE-smith](https://github.com/SWE-bench/SWE-smith) (up to 10 turns in Docker, scored by unit tests). After verifying gold patches across 58 Python repos and filtering for Qwen3.5-2B solvability (≥2/16 pass rate), we obtain **390 training tasks** (48 repos) and a disjoint held-out eval set (`avg@16`): **45 tasks** in Setting 7 (32 seen, 13 unseen repos), expanded to **102 tasks** across 39 repos in Settings 10 and 12 (61 seen, 41 unseen).
 </div>
 
 <div class="lang-zh" markdown="1">
-其中 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 用 sampler 的 top-128 logprobs 估计，advantage 做组内中心化但不除以标准差，$$A = 2\,(r - \bar{r}_{\text{group}})$$，group size 为 8。每步 batch size 是 128 条 trajectories（16 组 × 8），优化器用 SGD（`lr = 0.02`，grad-norm clip `1.0`，温度 `1.0`）。
+这里 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 用 sampler 的 top-128 logprobs 估计，advantage 做 group-centering 但不做 std normalization，$$A = 2\,(r - \bar{r}_{\text{group}})$$，group size 为 8。每步 batch size 为 128 条 trajectories（16 groups × 8），用 SGD 优化（`lr = 0.02`，grad-norm clip `1.0`，temperature `1.0`）。
 
-系统上，每次实验用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），生成速度控在训练消费的约 1.4 倍，staleness 淘汰上限为 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的工具和 verifier 耗时，我们给不同任务加了固定的单轮延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。对比的 scheduler 包括 **FIFO**、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有实验都是单次 run，重跑的最终分数波动大约在 0.03–0.08。
+系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
 
-为了测更接近真实场景的多轮任务，Setting 7、10、12 里还混入了 20% 基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建的 SWE 任务（Docker 容器内最多 10 轮交互，按单元测试给 0/1 reward）。我们在 58 个 Python 仓库里验证了 gold patch 并筛掉 Qwen3.5-2B 完全做不出来的题（保留通过率 ≥2/16），得到 **390 道训练题**（48 个仓库）和完全不相交的 held-out 验证集（`avg@16`）：Setting 7 用了 **45 道题**（32 道来自训练仓库，13 道来自未见仓库），Setting 10 和 12 扩到了 **102 道题**（39 个仓库，61 道训练仓库、41 道未见仓库）。
+在 multi-turn SWE 的配置（Setting 7、10、12）中，我们混入了 20% 基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建的 SWE tasks（Docker 容器内最多 10 turns，按 unit test 给 0/1 reward）。我们在 58 个 Python repos 上验证 gold patch，并筛选 Qwen3.5-2B 可解的题目（pass rate ≥ 2/16），得到 **390 个 train tasks**（48 个 repos）和完全不相交的 held-out eval set（`avg@16`）：Setting 7 使用 **45 个 tasks**（32 seen、13 unseen repos），Setting 10 和 12 扩展到 **102 个 tasks**（39 个 repos，61 seen、41 unseen）。
 </div>
 
 <div class="exp-table-card">
@@ -957,7 +957,7 @@ To test a harder multi-turn workload, Settings 7, 10, and 12 mix in 20% software
   </table>
   <p class="exp-table-caption">
     <span class="lang-en"><strong>Table 1.</strong> All 12 multi-workload experimental settings across Qwen3-0.6B, Qwen3.5-2B, Qwen3.5-4B, and Qwen3.5-9B.</span>
-    <span class="lang-zh"><strong>表 1.</strong> 涵盖 Qwen3-0.6B、Qwen3.5-2B、Qwen3.5-4B 与 Qwen3.5-9B 的全部 12 组多任务实验配置。</span>
+    <span class="lang-zh"><strong>表 1.</strong> 涵盖 Qwen3-0.6B、Qwen3.5-2B、Qwen3.5-4B 与 Qwen3.5-9B 的全部 12 组 multi-workload setting。</span>
   </p>
 </div>
 
@@ -968,7 +968,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
 </div>
 
 <div class="lang-zh" markdown="1">
-表 2 是全部 12 组 setting 在相同训练步数下（1,000 步；Setting 4 为 2,000 步）的 held-out 加权验证分：
+表 2 汇报全部 12 组 setting 在相同训练步数下（1,000 步；Setting 4 为 2,000 步）的 mix-weighted held-out validation score：
 </div>
 
 <div class="exp-table-card">
@@ -1106,16 +1106,16 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
   </table>
   <p class="exp-table-caption">
     <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings).</span>
-    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。</span>
+    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 的 mix-weighted held-out validation score（每行最高加粗；Mean 为全部 12 组均值）。</span>
   </p>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 1 — Fairness between workloads goes a long way, and Workload-fair Random is already a strong baseline.** Simply adding per-workload quotas lifts Random's 12-setting mean from 0.568 to 0.599 (0.773 on Setting 10; 0.777 on Setting 12). Across many mixtures, **Workload-fair Random** is already good enough without any within-workload scheduling.
+  **Takeaway 1 — Buffer scheduling is fundamentally a trade-off between selection bias (fairness) and staleness.** Both shift the effective training gradient away from the target gradient, and we do not know a priori which one dominates in a given regime. Table 2 illustrates one extreme: **FIFO (0.531)** is strictly fair with minimal selection bias, yet lags far behind due to high staleness. Once we protect between-workload fairness and move away from FIFO's staleness extreme, even **Workload-fair Random (0.599)** captures most of the gain.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 1 — 跨 workload 的 fairness 提升很大，很多时候 Workload-fair Random 就已经够用了。** 仅仅加上按 workload 分配配额，Random 在 12 组上的均值就从 0.568 涨到了 0.599（Setting 10 到 0.773，Setting 12 到 0.777）。在不少 mix 里，**Workload-fair Random** 不做任何任务内调度就已经很强了。
+  **Takeaway 1 — 本质上是 selection bias（fairness）和 staleness 之间的 trade-off。** 这两个因素共同决定了实际训练 gradient 的偏移，而我们在不同的 regime 下并不事先知道哪一边更关键。表 2 直接体现了其中一个极端：**FIFO（0.531）** 几乎严格 fair、selection bias 最小，却因 staleness 过高明显落后；只要保证 between-workload fairness 并避开 FIFO 的极端 staleness，哪怕最简单的 **Workload-fair Random（0.599）** 就已经拿到了大部分收益。
   </div>
 </div>
 
@@ -1126,7 +1126,7 @@ Use the controls below to inspect **Training reward** or **Trained staleness** (
 </div>
 
 <div class="lang-zh" markdown="1">
-下面可以自由切换全部 12 组 setting、**Total** 和各个子任务、**训练 reward** 与 **训练 staleness**（中位数 + P25–P75 阴影带），以及三种横轴（**训练步数**、**相同生成量**、**相同耗时**）：
+可以在下方切换全部 12 组 setting、**Total** 与各 workload、**Training reward** 与 **Trained staleness**（median + P25–P75 阴影带），以及三种横轴（**Training steps**、**Generated rollouts**、**Wall-clock time**）：
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
@@ -1174,20 +1174,20 @@ Use the controls below to inspect **Training reward** or **Trained staleness** (
   </div>
   <div class="cc-caption">
     <span class="lang-en"><strong>Figure 7.</strong> Training reward (50-step bins) and trained staleness (median line with P25–P75 interquartile band) across all 12 settings, aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
-    <span class="lang-zh"><strong>图 7.</strong> 全部 12 组实验配置的训练 reward（每 50 步均值）与训练 staleness（中位数曲线与 P25–P75 四分位阴影带），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
+    <span class="lang-zh"><strong>图 7.</strong> 全部 12 组 setting 的 training reward（每 50 步均值）与 trained staleness（median 曲线及 P25–P75 阴影带），支持按 training steps、generated prompt groups（每组 8 条 trajectories）或 wall-clock time 对齐。</span>
   </div>
   <div class="setting-insight">
     <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
-    <span class="lang-zh" id="se-note-zh"><strong>Setting 1（基础混合，Qwen3-0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧数据阻塞；我们的方法最终最高。</span>
+    <span class="lang-zh" id="se-note-zh"><strong>Setting 1（Base Mix，Qwen3-0.6B）：</strong> FIFO 明显最慢，差距主要来自返回最快的 Countdown 被旧 rollouts 阻塞；Ours 最终最高。</span>
   </div>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 2 — Lowering staleness pays off far more than the rollouts you throw away.** Both global FIFO (0.531) and Workload-fair FIFO (0.534) fall well behind fresher schedulers across all 12 settings. Dropping ~25–30% of stale trajectories (~1.4× generation) sounds wasteful, yet switching the x-axis above to **Generated rollouts** or **Wall-clock time** tells a clear story: even at the exact same number of generated rollouts (with fewer trainer steps), Ours stays clearly ahead of FIFO and reaches the budget faster.
+  **Takeaway 2 — Moving away from FIFO, the gain from lower staleness outweighs the cost of evicted rollouts.** Both global FIFO (0.531) and Workload-fair FIFO (0.534) fall behind once staleness climbs past ~200 versions. Generating at ~1.4× evicts ~25–30% of stale trajectories, yet switching the x-axis above to **Generated rollouts** or **Wall-clock time** makes the trade-off clear: even at matched generated rollouts (with fewer trainer steps), Ours stays clearly ahead of FIFO and reaches the budget faster.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 2 — 把 staleness 降下来的收益非常大，相比之下丢掉那点过期 rollouts 代价很小。** 不管是全局 FIFO（0.531）还是 Workload-fair FIFO（0.534），在 12 组 setting 上都明显落后于更 fresh 的策略。虽然 1.4× 生成意味着会淘汰掉约 25%–30% 的过期轨迹，但把上面的横轴切到**相同生成量**或**相同耗时**就能看到：就算按完全相同的生成量对齐（此时 Ours 训的步数还更少），Ours 依然稳稳领先 FIFO，而且跑完同样生成预算的时间还更短。
+  **Takeaway 2 — 离开 FIFO 极端时，降低 staleness 的收益远大于 evict 掉部分 rollouts 的代价。** 无论是全局 FIFO（0.531）还是 Workload-fair FIFO（0.534），在 12 组 setting 上都因 staleness 积累到 200+ policy versions 而明显落后。1.4× 的 generation 确实会 evict 约 25%–30% 的 stale trajectories，但将上方横轴切到 **Generated rollouts** 或 **Wall-clock time** 可以看到：即使对齐到相同的生成量（此时 Ours 训练的 steps 更少），Ours 依然明显领先 FIFO，且达到相同预算的 wall-clock time 更短。
   </div>
 </div>
 
@@ -1198,7 +1198,7 @@ To see how each scheduler trades off freshness against within-workload fairness,
 </div>
 
 <div class="lang-zh" markdown="1">
-为了看清不同 scheduler 到底是怎么在 freshness 和 workload 内 fairness 之间做权衡的，我们把每个 workload 完成的 trajectories 按返回时间均分成快、中、慢三段，看两个数：被训到的样本平均 staleness 是多少，以及最慢三分之一样本的“训练占比 / 到达占比”是多少（1.00 表示完全按比例）。
+为了看清不同 scheduler 如何在 freshness 与 within-workload fairness 之间做 trade-off，我们将每个 workload 完成的 trajectories 按 return time 均分为 fast / middle / slow 三段，分别统计被训练 trajectories 的平均 staleness（policy versions），以及最慢三分之一 trajectories 的 trained / arrived 占比（1.00 表示完全按比例）。
 </div>
 
 <div class="fig-pair-legend" aria-label="Legend for Figures 8 and 9">
@@ -1217,14 +1217,14 @@ To see how each scheduler trades off freshness against within-workload fairness,
     <img src="/assets/img/blog/fairness-async-rl/fig8a-staleness-tercile.svg?v=2" alt="Trained staleness across fast, middle, and slow speed terciles in Setting 5.">
     <figcaption>
       <span class="lang-en"><strong>Figure 8.</strong> Trained staleness across return-speed terciles in Setting 5 (Qwen3.5-2B).</span>
-      <span class="lang-zh"><strong>图 8.</strong> Setting 5（Qwen3.5-2B）快、中、慢三段轨迹被训练时的平均 staleness。</span>
+      <span class="lang-zh"><strong>图 8.</strong> Setting 5（Qwen3.5-2B）中 fast、middle、slow 三段 trajectories 被训练时的平均 staleness。</span>
     </figcaption>
   </figure>
   <figure class="fairness-figure">
     <img src="/assets/img/blog/fairness-async-rl/fig8b-freshness-fairness.svg?v=2" alt="Freshness versus slow-trajectory fairness trade-off across Settings 5 and 6.">
     <figcaption>
       <span class="lang-en"><strong>Figure 9.</strong> Freshness–fairness trade-off across Settings 5 and 6; Ours matches LIFO's freshness while recovering slow-trajectory share.</span>
-      <span class="lang-zh"><strong>图 9.</strong> Setting 5 与 6 的新鲜度–公平性权衡：Ours 保持与 LIFO 相当的新鲜度，同时显著挽回慢轨迹占比。</span>
+      <span class="lang-zh"><strong>图 9.</strong> Setting 5 与 6 的 freshness–fairness trade-off：Ours 保持与 LIFO 相当的 freshness，同时显著恢复慢 trajectories 的占比。</span>
     </figcaption>
   </figure>
 </div>
@@ -1235,7 +1235,7 @@ To see how each scheduler trades off freshness against within-workload fairness,
     <div class="metric-val">36–65 <span style="font-size:0.8rem;font-weight:400;">ver. old</span></div>
     <div class="metric-sub">
       <span class="lang-en"><strong>74%</strong> slow-trajectory share trained — fresh and balanced</span>
-      <span class="lang-zh">慢轨迹训练占比为到达比例的 <strong>74%</strong> —— 兼顾新鲜与公平</span>
+      <span class="lang-zh">慢 trajectories 的 trained / arrived 占比为 <strong>74%</strong> —— 兼顾 freshness 与 fairness</span>
     </div>
   </div>
   <div class="metric-box">
@@ -1243,7 +1243,7 @@ To see how each scheduler trades off freshness against within-workload fairness,
     <div class="metric-val">33–65 <span style="font-size:0.8rem;font-weight:400;">ver. old</span></div>
     <div class="metric-sub">
       <span class="lang-en">Only <strong>55%</strong> slow-trajectory share trained — drops slow rollouts</span>
-      <span class="lang-zh">慢轨迹训练占比仅 <strong>55%</strong> —— 明显偏向短快样本</span>
+      <span class="lang-zh">慢 trajectories 占比仅 <strong>55%</strong> —— 明显偏向短快 trajectories</span>
     </div>
   </div>
   <div class="metric-box">
@@ -1251,7 +1251,7 @@ To see how each scheduler trades off freshness against within-workload fairness,
     <div class="metric-val">114–130 <span style="font-size:0.8rem;font-weight:400;">ver. old</span></div>
     <div class="metric-sub">
       <span class="lang-en">2–3× staler batches on average</span>
-      <span class="lang-zh">训练 batch 的平均 staleness 高出 2–3 倍</span>
+      <span class="lang-zh">训练 batch 的平均 staleness 高出 2–3×</span>
     </div>
   </div>
 </div>
@@ -1261,24 +1261,24 @@ The trade-off on Settings 5 and 6 is easy to read. **FIFO** keeps exact proporti
 </div>
 
 <div class="lang-zh" markdown="1">
-Setting 5 和 6 上的结果非常直白。**FIFO** 确实完全按比例（1.00），但代价是数据极老（落后约 180–250 个版本）。**Workload-fair Random** 把 staleness 砍了一半，但还是比 LIFO 旧 2–3 倍（103–130 对 26–65）。**Workload-fair LIFO** 拿到了最新鲜的 batch，却把慢轨迹的训练占比压到了 0.55–0.66。**Ours** 则拿到了和 LIFO 一样的 freshness（33–65 个版本），同时把慢轨迹占比拉回到了 0.74（Setting 5）和 0.88（Setting 6）。
+Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.00），但代价是极高的 staleness（~180–250 policy versions）。**Workload-fair Random** 将 staleness 减半，但仍比 LIFO 旧 2–3×（103–130 对 26–65）。**Workload-fair LIFO** 的 batch 最 fresh，但把慢 trajectories 的训练占比压低到 0.55–0.66。**Ours** 保持了与 LIFO 相当的 freshness（33–65 versions），同时把慢 trajectories 的占比恢复到 0.74（Setting 5）和 0.88（Setting 6）。
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 3 — Clustering + Soft LIFO gets LIFO-level freshness without hard LIFO's instability.** Running hard LIFO directly inside each workload (**Workload-fair LIFO**, 0.595) starves slow trajectories (55%–66% share) and can make harder tasks unstable—for example, Search-QA in Setting 2 never takes off. Adding within-workload clustering and Soft LIFO keeps the same low staleness (2–3× fresher than Workload-fair Random), stays stable, and reaches the highest 12-setting mean (**0.610**).
+  **Takeaway 3 — LIFO is the opposite extreme; between the two extremes, shrinking staleness further has regime-dependent returns.** Applying hard LIFO inside each workload (**Workload-fair LIFO, 0.595**) minimizes staleness at the cost of heavy selection bias—reducing slow-trajectory share to 55%–66% and destabilizing harder tasks (e.g., Search-QA in Setting 2). **Ours (0.610)** uses clustering + Soft LIFO to match LIFO-level freshness while restoring slow-trajectory share (74%–88%), achieving the highest 12-setting mean. At the same time, comparing **Workload-fair Random (0.599)** and **Ours (0.610)** shows that reducing staleness from ~100 down to ~10–40 brings more modest marginal gains in some regimes: the gap is clearest at 0.6B/2B and on sharply heterogeneous mixes, whereas at 4B/9B (under Score Centering + KL) the two are close. Avoiding both extremes often matters more than pushing either axis all the way to zero.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 3 — 聚类 + Soft LIFO 能拿到更低的 staleness，而直接在 workload 里硬 LIFO 容易不稳定。** 在每个 workload 内直接跑硬 LIFO（**Workload-fair LIFO**，均值 0.595）会把慢轨迹压到只剩 55%–66%，在难任务上容易翻车（比如 Setting 2 的 Search-QA 基本没训起来）。加上任务内聚类和 Soft LIFO 之后，freshness 和 LIFO 一样低（比 Workload-fair Random 新 2–3×），训练也稳住了，在全部 12 组上拿到最高均值（**0.610**）。
+  **Takeaway 3 — LIFO 是另一个极端；而在避开两个极端之后，继续降低 staleness 的收益取决于具体 regime。** 在每个 workload 内直接用硬 LIFO（**Workload-fair LIFO，0.595**）可以把 staleness 压到最低，但会引入严重的 selection bias——慢 trajectories 的训练占比降到 55%–66%，在较难的 task 上容易不稳定（例如 Setting 2 的 Search-QA）。**Ours（0.610）** 通过 clustering + Soft LIFO 在保持同等低 staleness 的同时将慢 trajectories 占比恢复到 74%–88%，在全部 12 组上取得最高均值。不过，对比 **Workload-fair Random（0.599）** 和 **Ours（0.610）** 也可以看到，把 staleness 从 ~100 进一步压到 ~10–40 的收益并非在所有 regime 下都同样明显：在 0.6B/2B 和异构程度高的 mix 上提升清晰，而在 4B/9B（配合 Score Centering + KL）上两者较为接近。换句话说，避开 FIFO 和硬 LIFO 两个极端，往往比把单一维度压到极致更重要。
   </div>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 4 — The same picture holds across model sizes, families, and domains.** From **0.6B** up to **9B**, across **Qwen3** and **Qwen3.5**, and across mixtures spanning math, search, games, web navigation, and multi-turn **SWE** (Settings 7, 10, and 12), the relative behavior of these schedulers stays remarkably consistent.
+  **Takeaway 4 — The same trade-off holds across model sizes, families, and domains.** Across **0.6B, 2B, 4B, and 9B**, across **Qwen3** and **Qwen3.5**, and across mixtures spanning math, search, games, web navigation, and multi-turn **SWE** (Settings 7, 10, and 12), the cost of FIFO's staleness, the risk of hard LIFO's selection bias, and the strength of Workload-fair Random and Ours appear consistently.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 4 — 这些规律在不同模型规模、家族和任务域上都成立。** 从 **0.6B、2B、4B 到 9B**，横跨 **Qwen3** 和 **Qwen3.5** 两个模型家族，以及从 Math、搜索、博弈、网页交互到多轮 **SWE**（Setting 7、10、12）的各种混合，几个 scheduler 的相对表现几乎一模一样。
+  **Takeaway 4 — 同样的 trade-off 在不同 model size、family 和 domain 上都成立。** 从 **0.6B、2B、4B 到 9B**，跨越 **Qwen3** 和 **Qwen3.5**，以及从 Math、Search、Game、Web 到 multi-turn **SWE**（Setting 7、10、12）的各类 mix，FIFO 的高 staleness 代价、硬 LIFO 的 selection bias 风险，以及 Workload-fair Random 和 Ours 的优势都保持一致。
   </div>
 </div>
 
