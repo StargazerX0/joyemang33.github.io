@@ -841,10 +841,10 @@ At each step, our scheduler builds a training batch in four steps:
 <div class="lang-zh" markdown="1">
 每一步训练时，scheduler 按以下四步从 buffer 中选出一个 batch：
 
-1. **Staleness eviction。** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
-2. **Between-workload quotas。** 按目标比例 $$p_j$$ 分配每个 workload 的配额，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则等待慢的 workload。
-3. **Within-workload clustering。** 用标准化的 **signed advantage** 和 **log generation time** 做 $$K$$-means 聚类，按各个 cluster 的近期到达比例分配配额。
-4. **Within-cluster Soft LIFO。** 在 cluster $$c$$（配额 $$b_c$$）内按 freshness 排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
+1. **Staleness eviction.** 丢弃 staleness 超过上限 $$k$$ 的 trajectories。
+2. **Between-workload quotas.** 按目标比例 $$p_j$$ 分配每个 workload 的配额，允许在 $$[(1-\varepsilon)p_j,\,(1+\varepsilon)p_j]$$ 内小幅浮动，超出则等待慢的 workload。
+3. **Within-workload clustering.** 用标准化的 **signed advantage** 和 **log generation time** 做 $$K$$-means 聚类，按各个 cluster 的近期到达比例分配配额。
+4. **Within-cluster Soft LIFO.** 在 cluster $$c$$（配额 $$b_c$$）内按 freshness 排序（$$r = 0, 1, \dots$$），以权重 $$w(r) = 2^{-r / h_c}$$（$$h_c = \max(b_c, 1)$$）无放回采样。
 {: .recipe-list}
 </div>
 
@@ -1280,6 +1280,20 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
   <div class="lang-zh" markdown="1">
   **Takeaway 4 — 同样的 trade-off 在不同 model size、family 和 domain 上都成立。** 从 **0.6B、2B、4B 到 9B**，跨越 **Qwen3** 和 **Qwen3.5**，以及从 Math、Search、Game、Web 到 multi-turn **SWE**（Setting 7、10、12）的各类 mix，FIFO 的高 staleness 代价、硬 LIFO 的 selection bias 风险，以及 Workload-fair Random 和 Ours 的优势都保持一致。
   </div>
+</div>
+
+## Future Discussion
+
+<div class="lang-en" markdown="1">
+1. **Stage-dependent trade-off.** The trade-off between selection bias and staleness likely shifts across training stages. Early in training, the policy moves quickly, so a given staleness corresponds to a larger distribution shift; later, as training stabilizes and consecutive policy versions stay closer, the drift represented by staleness likely shrinks, making fairness relatively more important.
+2. **Relaxing strict workload fairness via importance sampling.** Here we enforce between-workload fairness directly at the batch-composition level. In practice, however, training batches do not necessarily need to match the target workload ratios strictly: we can allow looser workload proportions in each batch and reweight each workload's advantages via importance sampling ($$p_j / \hat{p}_j$$) to recover an unbiased gradient for the target mixture—trading a bit of variance for less waiting and lower staleness.
+{: .recipe-list}
+</div>
+
+<div class="lang-zh" markdown="1">
+1. **Stage-dependent trade-off.** Selection bias 和 staleness 之间的 trade-off 在训练的不同阶段可能并不相同。训练前期 policy 变化较快，同样的 staleness 对应的 distribution shift 会更大；而当训练趋于平稳时，相邻 policy version 之间的差异变小，staleness 代表的偏差可能也随之变小，此时 fairness 的重要性可能会相对上升。
+2. **Importance sampling for workload fairness.** 本文是在 batch 层面直接约束每个 workload 的占比来保证 between-workload fairness。不过，实际训练中 batch 里的 workload 比例并不一定需要严格 fair：我们也可以允许 batch 按更宽松的比例组成，再通过 importance sampling 对不同 workload 的 advantage 做加权修正（乘以 $$p_j / \hat{p}_j$$），在保持目标 mix 梯度无偏的同时，换取更小的等待开销和更低的 staleness。
+{: .recipe-list}
 </div>
 
 ## Citing Us
