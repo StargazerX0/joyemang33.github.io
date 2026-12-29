@@ -1136,11 +1136,11 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
 ### Learning Curves
 
 <div class="lang-en" markdown="1">
-Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all 12 settings.
+Select a setting, workload, metric (**Training reward** or **Trained staleness** with median and P25–P75 interquartile bands), and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below across all 12 settings.
 </div>
 
 <div class="lang-zh" markdown="1">
-点击下方按钮可切换全部 12 组实验配置、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
+点击下方按钮可切换全部 12 组实验配置、加权 **Total** 与各子任务、指标（**训练 reward** 或 **训练 staleness** 及其 P25–P75 四分位分布带），以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
@@ -1171,6 +1171,13 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
       <div class="seg-group" id="se-tabs" role="tablist" aria-label="Select workload"></div>
     </div>
     <div class="ctrl-row">
+      <span class="ctrl-label"><span class="lang-en">Metric</span><span class="lang-zh">指标</span></span>
+      <div class="seg-group seg-metric" role="tablist" aria-label="Select metric">
+        <button type="button" class="seg-btn active" data-metric="reward"><span class="lang-en">Training reward</span><span class="lang-zh">训练 reward</span></button>
+        <button type="button" class="seg-btn" data-metric="staleness"><span class="lang-en">Trained staleness</span><span class="lang-zh">训练 staleness</span></button>
+      </div>
+    </div>
+    <div class="ctrl-row">
       <span class="ctrl-label"><span class="lang-en">X-axis</span><span class="lang-zh">横轴</span></span>
       <div class="seg-group seg-xaxis" role="tablist" aria-label="Select x-axis alignment">
         <button type="button" class="seg-btn active" data-xaxis="step"><span class="lang-en">Training steps</span><span class="lang-zh">训练步数</span></button>
@@ -1180,8 +1187,8 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
     </div>
   </div>
   <div class="cc-caption">
-    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all 12 settings (50-step bins), aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
-    <span class="lang-zh"><strong>图 7.</strong> 全部 12 组实验配置的训练曲线（每 50 步均值），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
+    <span class="lang-en"><strong>Figure 7.</strong> Training reward (50-step bins) and trained staleness (median line with P25–P75 interquartile band) across all 12 settings, aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
+    <span class="lang-zh"><strong>图 7.</strong> 全部 12 组实验配置的训练 reward（每 50 步均值）与训练 staleness（中位数曲线与 P25–P75 四分位阴影带），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
   </div>
   <div class="setting-insight">
     <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
@@ -1431,14 +1438,17 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
       var LEGEND_ORDER = ["ours", "wf_lifo", "wf_rand", "win_fifo", "fifo", "rand", "wf_fifo"];
       var curS = "s1";
       var curW = 0;
+      var curM = "reward";
       var curX = "step";
       var curveData = null;
+      var stalenessData = null;
       var seFallback = document.getElementById("se-fallback");
       var seSvg = document.getElementById("se-svg");
       var seTabs = document.getElementById("se-tabs");
       var seNoteEn = document.getElementById("se-note-en");
       var seNoteZh = document.getElementById("se-note-zh");
       var sBtns = explorer.querySelectorAll(".seg-setting .seg-btn");
+      var mBtns = explorer.querySelectorAll(".seg-metric .seg-btn");
       var xBtns = explorer.querySelectorAll(".seg-xaxis .seg-btn");
       function niceStep(maxVal, targetTicks) {
         var candidates = [10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100, 120, 150, 200];
@@ -1447,36 +1457,84 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         }
         return 200;
       }
-      function niceYMax(maxY) {
-        if (maxY <= 0.36) return 0.40;
-        if (maxY <= 0.56) return 0.60;
-        if (maxY <= 0.76) return 0.80;
-        return 1.00;
+      function computeYAxis(rawMin, rawMax, isStaleness) {
+        var ticks = [];
+        if (isStaleness) {
+          var topTarget = Math.max(rawMax * 1.05, 10);
+          var cands = [5, 10, 15, 20, 25, 40, 50, 60, 75, 100, 120, 150];
+          var step = 150;
+          for (var i = 0; i < cands.length; i++) {
+            if (Math.ceil(topTarget / cands[i]) <= 6) { step = cands[i]; break; }
+          }
+          var yMaxS = Math.ceil(topTarget / step) * step;
+          for (var v = 0; v <= yMaxS + 0.01; v += step) ticks.push(Math.round(v));
+          return { yMin: 0, yMax: yMaxS, ticks: ticks };
+        }
+        if (!(rawMax > rawMin)) {
+          return { yMin: 0, yMax: 1.0, ticks: [0, 0.25, 0.5, 0.75, 1.0] };
+        }
+        var span = Math.max(rawMax - rawMin, 0.06);
+        var pad = span * 0.04;
+        var loTarget = rawMin < 0.07 ? 0 : Math.max(0, rawMin - pad);
+        var hiTarget = Math.min(1.0, rawMax + pad);
+        var rcands = [0.02, 0.05, 0.10, 0.15, 0.20, 0.25];
+        var chosen = null;
+        for (var j = 0; j < rcands.length; j++) {
+          var rs = rcands[j];
+          var rMin = Math.max(0, Math.floor((loTarget + 1e-9) / rs) * rs);
+          var rMax = Math.ceil((hiTarget - 1e-9) / rs) * rs;
+          if (rMax > 1.0001 && rawMax <= 1.0001) continue;
+          var nInt = Math.round((rMax - rMin) / rs);
+          if (nInt >= 3 && nInt <= 6) {
+            chosen = { yMin: rMin, yMax: rMax, step: rs, nInt: nInt };
+            break;
+          }
+        }
+        if (!chosen) {
+          chosen = { yMin: 0, yMax: 1.0, step: 0.25, nInt: 4 };
+        }
+        for (var k = 0; k <= chosen.nInt; k++) {
+          ticks.push(Math.round((chosen.yMin + k * chosen.step) * 100) / 100);
+        }
+        return { yMin: chosen.yMin, yMax: chosen.yMax, ticks: ticks };
       }
       function renderChart() {
-        if (!curveData || !curveData[curS]) return;
-        var ds = curveData[curS];
+        var isStaleness = curM === "staleness";
+        var src = isStaleness ? stalenessData : curveData;
+        if (!src || !src[curS]) return;
+        var ds = src[curS];
         var lang = getLang();
         var xIdx = curX === "step" ? 0 : (curX === "gen" ? 1 : 2);
         var yIdx = 3 + curW;
         var keys = Object.keys(ds.series);
         var filtered = {};
-        var maxY = 0.0;
+        var minY = Infinity;
+        var maxY = -Infinity;
         var maxXRaw = 0.0;
         keys.forEach(function (k) {
           var pts = [];
           ds.series[k].forEach(function (row) {
             var xv = row[xIdx];
-            var yv = row[yIdx];
-            if (xv == null || yv == null) return;
+            var cell = row[yIdx];
+            if (xv == null || cell == null) return;
             if (curX === "step" && xv > ds.max_step) return;
             if (curX === "gen" && xv > ds.max_gen_k + 0.5) return;
-            pts.push([xv, yv]);
-            if (yv > maxY) maxY = yv;
+            if (isStaleness) {
+              var p50 = cell[0], p25 = cell[1], p75 = cell[2];
+              if (p50 == null || p25 == null || p75 == null) return;
+              pts.push([xv, p50, p25, p75]);
+              if (p25 < minY) minY = p25;
+              if (p75 > maxY) maxY = p75;
+            } else {
+              pts.push([xv, cell]);
+              if (cell < minY) minY = cell;
+              if (cell > maxY) maxY = cell;
+            }
             if (xv > maxXRaw) maxXRaw = xv;
           });
           filtered[k] = pts;
         });
+        if (!isFinite(minY) || !isFinite(maxY)) return;
         var xMax, xTicks, xFmt, xLabel;
         if (curX === "step") {
           xMax = ds.max_step;
@@ -1498,17 +1556,25 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           xFmt = function (v) { return String(v); };
           xLabel = lang === "zh" ? "运行时间（分钟）" : "Wall-clock time (min)";
         }
-        var yMax = niceYMax(maxY);
-        var yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
+        var yAxis = computeYAxis(minY, maxY, isStaleness);
+        var yMin = yAxis.yMin, yMax = yAxis.yMax, yTicks = yAxis.ticks;
         var px0 = 58, px1 = 736, py0 = 382, py1 = 92;
         var mapX = function (v) { return px0 + (Math.min(v, xMax) / xMax) * (px1 - px0); };
-        var mapY = function (v) { return py0 - (v / yMax) * (py0 - py1); };
+        var mapY = function (v) { return py0 - ((v - yMin) / (yMax - yMin)) * (py0 - py1); };
         var tabName = ds.tabs[curW] || "Total";
-        var subName = tabName === "Total"
-          ? (lang === "zh" ? "Total（按混合比例加权）" : "Total (weighted by the mix)")
-          : tabName;
+        var subName;
+        if (isStaleness) {
+          var wlPart = tabName === "Total" ? (lang === "zh" ? "Total（全 batch）" : "Total (all trained)") : tabName;
+          subName = wlPart + (lang === "zh" ? " · Staleness（中位数与 P25–P75）" : " · Staleness (median & IQR)");
+        } else {
+          subName = tabName === "Total"
+            ? (lang === "zh" ? "Total（按混合比例加权）" : "Total (weighted by the mix)")
+            : tabName;
+        }
         var titleStr = (lang === "zh" ? ds.title_zh : ds.title_en) + " · " + subName;
-        var yLabel = lang === "zh" ? "训练 reward" : "Training reward";
+        var yLabel = isStaleness
+          ? (lang === "zh" ? "训练 staleness（版本数）" : "Trained staleness (versions)")
+          : (lang === "zh" ? "训练 reward" : "Training reward");
         var out = [];
         out.push('<defs><linearGradient id="oursWashDyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B8005F" stop-opacity="0.09"/><stop offset="100%" stop-color="#B8005F" stop-opacity="0.00"/></linearGradient></defs>');
         out.push('<rect width="760" height="430" fill="#ffffff"/>');
@@ -1541,7 +1607,8 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           } else {
             out.push('<line x1="' + px0 + '" x2="' + px1 + '" y1="' + y + '" y2="' + y + '" stroke="#eceae6" stroke-width="0.9" stroke-dasharray="2 3"/>');
           }
-          out.push('<text x="' + (px0 - 8) + '" y="' + (mapY(v) + 4).toFixed(1) + '" font-size="11.5" fill="#6b686c" text-anchor="end" font-family="\'Source Serif 4\', Georgia, serif">' + v.toFixed(2) + '</text>');
+          var yTxt = isStaleness ? String(v) : v.toFixed(2);
+          out.push('<text x="' + (px0 - 8) + '" y="' + (mapY(v) + 4).toFixed(1) + '" font-size="11.5" fill="#6b686c" text-anchor="end" font-family="\'Source Serif 4\', Georgia, serif">' + yTxt + '</text>');
         });
         // X ticks
         xTicks.forEach(function (v) {
@@ -1551,13 +1618,26 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         });
         out.push('<text x="' + ((px0 + px1) / 2).toFixed(1) + '" y="' + (py0 + 38) + '" font-size="12" fill="#59565a" text-anchor="middle" font-family="\'Source Serif 4\', Georgia, serif">' + xLabel + '</text>');
         out.push('<text x="16" y="' + ((py0 + py1) / 2).toFixed(1) + '" font-size="12" fill="#59565a" text-anchor="middle" transform="rotate(-90 16 ' + ((py0 + py1) / 2).toFixed(1) + ')" font-family="\'Source Serif 4\', Georgia, serif">' + yLabel + '</text>');
-        // Soft wash under primary Ours curve
-        var primaryKey = filtered.ours ? "ours" : null;
-        if (primaryKey && filtered[primaryKey].length > 1) {
-          var pp = filtered[primaryKey];
-          var dLine = "M" + pp.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
-          var areaD = dLine + " L" + mapX(pp[pp.length - 1][0]).toFixed(1) + "," + py0 + " L" + mapX(pp[0][0]).toFixed(1) + "," + py0 + " Z";
-          out.push('<path d="' + areaD + '" fill="url(#oursWashDyn)" stroke="none"/>');
+        if (isStaleness) {
+          // P25-P75 interquartile bands behind median lines
+          DRAW_ORDER.forEach(function (k) {
+            var pts = filtered[k];
+            if (!pts || pts.length < 2) return;
+            var st = SERIES_STYLE[k];
+            var hiPath = pts.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[3]).toFixed(1); }).join(" L");
+            var loPath = pts.slice().reverse().map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[2]).toFixed(1); }).join(" L");
+            var bandOp = st.ours ? "0.16" : "0.075";
+            out.push('<path d="M' + hiPath + ' L' + loPath + ' Z" fill="' + st.color + '" fill-opacity="' + bandOp + '" stroke="none"/>');
+          });
+        } else {
+          // Soft wash under primary Ours curve
+          var primaryKey = filtered.ours ? "ours" : null;
+          if (primaryKey && filtered[primaryKey].length > 1) {
+            var pp = filtered[primaryKey];
+            var dLine = "M" + pp.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
+            var areaD = dLine + " L" + mapX(pp[pp.length - 1][0]).toFixed(1) + "," + py0 + " L" + mapX(pp[0][0]).toFixed(1) + "," + py0 + " Z";
+            out.push('<path d="' + areaD + '" fill="url(#oursWashDyn)" stroke="none"/>');
+          }
         }
         // Curves
         DRAW_ORDER.forEach(function (k) {
@@ -1585,6 +1665,9 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         sBtns.forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-setting") === curS);
         });
+        mBtns.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-metric") === curM);
+        });
         xBtns.forEach(function (b) {
           b.classList.toggle("active", b.getAttribute("data-xaxis") === curX);
         });
@@ -1600,9 +1683,9 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           });
           seTabs.appendChild(b);
         });
-        if (curveData) {
+        if (curM === "staleness" ? stalenessData : curveData) {
           renderChart();
-        } else if (seFallback && ["s1","s2","s3","s4","s5","s6"].indexOf(curS) !== -1) {
+        } else if (curM === "reward" && seFallback && ["s1","s2","s3","s4","s5","s6"].indexOf(curS) !== -1) {
           seFallback.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=5";
         }
       }
@@ -1613,6 +1696,12 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           renderExplorer();
         });
       });
+      mBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          curM = b.getAttribute("data-metric");
+          renderExplorer();
+        });
+      });
       xBtns.forEach(function (b) {
         b.addEventListener("click", function () {
           curX = b.getAttribute("data-xaxis");
@@ -1620,7 +1709,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         });
       });
       onLangChange = function () {
-        if (curveData) renderChart();
+        if (curM === "staleness" ? stalenessData : curveData) renderChart();
       };
       renderExplorer();
       fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=6")
@@ -1628,7 +1717,16 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         .then(function (data) {
           if (data) {
             curveData = data;
-            renderChart();
+            if (curM === "reward") renderChart();
+          }
+        })
+        .catch(function () {});
+      fetch("/assets/img/blog/fairness-async-rl/staleness-data.json?v=1")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (data) {
+            stalenessData = data;
+            if (curM === "staleness") renderChart();
           }
         })
         .catch(function () {});
