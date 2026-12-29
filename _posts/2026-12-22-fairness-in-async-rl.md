@@ -1000,7 +1000,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
         <td class="num">0.423</td>
-        <td class="num">0.357†</td>
+        <td class="num">0.357</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
         <td class="num">0.432</td>
@@ -1010,7 +1010,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
         <td class="num">0.298</td>
-        <td class="num">0.345†</td>
+        <td class="num">0.345</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
         <td class="num">0.323</td>
@@ -1119,8 +1119,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96; 272 on Setting 4), with the same release budget as Ours. † On Settings 2–3 the same rule gives a window equal to the buffer cap (256), so nothing is dropped and Window FIFO reduces to plain FIFO (FIFO score shown).</span>
-    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96；Setting 4 为 272），release budget 与我们的方法相同。† Setting 2–3 按同一规则得到的窗口等于 buffer 上限（256），不会丢弃任何 rollout，Window FIFO 退化为普通 FIFO（表中沿用 FIFO 分数）。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96; 272 on Setting 4), with the same release budget as Ours. <em>On Settings 2–3 the same rule gives a window equal to the buffer cap (256), so nothing is dropped and Window FIFO is plain FIFO; the FIFO score is shown and no separate run was made.</em></span>
+    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96；Setting 4 为 272），release budget 与我们的方法相同。<em>在 Setting 2–3 中，按同一规则得到的窗口等于 buffer 上限（256），不会丢弃任何 rollout，Window FIFO 即退化为普通 FIFO；表中沿用 FIFO 分数，未单独重跑。</em></span>
   </p>
 </div>
 
