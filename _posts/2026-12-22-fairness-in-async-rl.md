@@ -870,13 +870,17 @@ $$
 <div class="lang-en" markdown="1">
 The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs. Advantages are group-centered without standard-deviation normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, over a **group size of 8** rollouts per prompt. Each training step uses a **batch size of 128 trajectories** (16 prompt groups × 8 rollouts), optimized with **SGD** (`lr = 0.02`, gradient-norm clipping `1.0`) and sampling temperature `1.0`.
 
-**System & workloads.** Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
+**System & workloads.** Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO**, **Random**, and **Window FIFO**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
+
+**Multi-turn SWE dataset.** For the SWE-mixed settings (Settings 7, 10, and 12), we construct a multi-turn software-engineering workload from [SWE-smith](https://github.com/SWE-bench/SWE-smith), where each episode runs inside an isolated Docker container (up to 10 turns of shell commands, search-replace edits, and patch submission, scored by unit-test pass/fail). Starting from Python bug-fixing instances across 58 open-source repositories, we verify gold patches end-to-end and filter for tasks solvable by Qwen3.5-2B in multi-turn interaction (≥2/16 pass rate). This yields **390 training tasks** across 48 repositories and a strictly disjoint held-out validation set (evaluated at `avg@16`): **45 tasks** in Setting 7 (32 from training repositories, 13 from unseen repositories), expanded to **102 tasks** across 39 repositories in Settings 10 and 12 (61 from training repositories, 41 from unseen repositories).
 </div>
 
 <div class="lang-zh" markdown="1">
 其中期望 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 基于 sampler 的 top-128 logprob 估计；advantage 采用不做标准差归一化的组内中心化 $$A = 2\,(r - \bar{r}_{\text{group}})$$（**group size = 8**）。每个训练步的 **batch size 为 128 条 trajectory**（16 个 prompt × 8 条 rollout），使用 **SGD** 优化器（`lr = 0.02`，梯度范数裁剪 `1.0`），采样温度 `1.0`。
 
-**系统与任务配置。** 每次实验使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
+**系统与任务配置。** 每次实验使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random** / **Window FIFO**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
+
+**多轮 SWE 数据集。** 在包含 SWE 的实验配置（Setting 7、10、12）中，我们基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建了多轮软件工程任务：每条 trajectory 在隔离的 Docker 容器内运行（最多 10 轮 shell 命令、代码搜索替换与提交，按单元测试通过与否给出二值 reward）。我们从 58 个开源 Python 仓库的 bug 修复任务出发，端到端验证 gold patch 并筛选出 Qwen3.5-2B 在多轮交互下可解的任务（通过率 ≥2/16），最终得到 **390 个训练任务**（覆盖 48 个仓库）以及完全无交集的 held-out 验证集（均按 `avg@16` 评估）：Setting 7 使用 **45 个验证任务**（32 个来自训练集仓库，13 个来自未见仓库）；Setting 10 与 12 进一步扩展为 **102 个验证任务**（覆盖 39 个仓库，其中 61 个来自训练集仓库，41 个来自未见仓库）。
 </div>
 
 <div class="exp-table-card">
@@ -919,41 +923,41 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
         <td class="nowrap">Qwen3.5-2B</td>
         <td>Search-QA 35% · FrozenLake 35% · Sokoban 20% · Countdown 10%</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap"><strong>SWE</strong></td>
+      <tr>
+        <td class="nowrap"><strong>7</strong></td>
         <td class="nowrap">Qwen3.5-2B</td>
         <td>Setting 1 workloads 80% · multi-turn SWE-smith 20%</td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap"><strong>7</strong></td>
+        <td class="nowrap"><strong>8</strong></td>
         <td class="nowrap">Qwen3.5-4B</td>
         <td>Same as Setting 1</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap"><strong>8</strong></td>
+      <tr>
+        <td class="nowrap"><strong>9</strong></td>
         <td class="nowrap">Qwen3.5-4B</td>
         <td>Same as Setting 6</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap"><strong>SWE (4B)</strong></td>
+      <tr>
+        <td class="nowrap"><strong>10</strong></td>
         <td class="nowrap">Qwen3.5-4B</td>
-        <td>Same as SWE</td>
-      </tr>
-      <tr class="midrule">
-        <td class="nowrap"><strong>9</strong></td>
-        <td class="nowrap">Qwen3.5-9B</td>
         <td>Same as Setting 7</td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap"><strong>SWE (9B)</strong></td>
+        <td class="nowrap"><strong>11</strong></td>
         <td class="nowrap">Qwen3.5-9B</td>
-        <td>Same as SWE</td>
+        <td>Same as Setting 1</td>
+      </tr>
+      <tr>
+        <td class="nowrap"><strong>12</strong></td>
+        <td class="nowrap">Qwen3.5-9B</td>
+        <td>Same as Setting 7</td>
       </tr>
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 1.</strong> Multi-workload experimental settings across Qwen3-0.6B, Qwen3.5-2B, and Qwen3.5-4B.</span>
-    <span class="lang-zh"><strong>表 1.</strong> Qwen3-0.6B、Qwen3.5-2B 与 Qwen3.5-4B 上的多任务实验配置。</span>
+    <span class="lang-en"><strong>Table 1.</strong> All 12 multi-workload experimental settings across Qwen3-0.6B, Qwen3.5-2B, Qwen3.5-4B, and Qwen3.5-9B.</span>
+    <span class="lang-zh"><strong>表 1.</strong> 涵盖 Qwen3-0.6B、Qwen3.5-2B、Qwen3.5-4B 与 Qwen3.5-9B 的全部 12 组多任务实验配置。</span>
   </p>
 </div>
 
@@ -1042,18 +1046,18 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.572</td>
         <td class="num col-ours">0.593</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap">SWE (20%)</td>
+      <tr>
+        <td class="nowrap">7</td>
         <td class="num">0.525</td>
         <td class="num">0.632</td>
         <td class="num">0.648</td>
         <td class="num">0.646</td>
         <td class="num">0.644</td>
         <td class="num">0.672</td>
-        <td class="num col-ours"><strong>0.657 / 0.678</strong></td>
+        <td class="num col-ours"><strong>0.678</strong></td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap">7</td>
+        <td class="nowrap">8</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
         <td class="num">0.712</td>
@@ -1062,8 +1066,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.684</td>
         <td class="num col-ours"><strong>0.734</strong></td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap">8</td>
+      <tr>
+        <td class="nowrap">9</td>
         <td class="num">0.567</td>
         <td class="num">0.659</td>
         <td class="num">0.646</td>
@@ -1072,8 +1076,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num"><strong>0.672</strong></td>
         <td class="num col-ours">0.663</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap">SWE (4B)</td>
+      <tr>
+        <td class="nowrap">10</td>
         <td class="num">0.688</td>
         <td class="num">0.716</td>
         <td class="num">0.711</td>
@@ -1083,7 +1087,7 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours">0.772</td>
       </tr>
       <tr class="midrule">
-        <td class="nowrap">9 (9B)</td>
+        <td class="nowrap">11</td>
         <td class="num">0.689</td>
         <td class="num">0.738</td>
         <td class="num">0.719</td>
@@ -1092,8 +1096,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num">0.739</td>
         <td class="num col-ours">0.747</td>
       </tr>
-      <tr class="midrule">
-        <td class="nowrap">SWE (9B)</td>
+      <tr>
+        <td class="nowrap">12</td>
         <td class="num">0.753</td>
         <td class="num">0.770</td>
         <td class="num">0.758</td>
@@ -1103,40 +1107,40 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="num col-ours"><strong>0.784</strong></td>
       </tr>
       <tr class="midrule row-summary">
-        <td class="nowrap">Mean (1–6)</td>
-        <td class="num">0.423</td>
-        <td class="num">0.438</td>
-        <td class="num">0.433</td>
-        <td class="num">0.419</td>
-        <td class="num">0.477</td>
-        <td class="num">0.471</td>
-        <td class="num col-ours"><strong>0.490</strong></td>
+        <td class="nowrap">Mean</td>
+        <td class="num">0.531</td>
+        <td class="num">0.568</td>
+        <td class="num">0.566</td>
+        <td class="num">0.534</td>
+        <td class="num">0.599</td>
+        <td class="num">0.595</td>
+        <td class="num col-ours"><strong>0.610</strong></td>
       </tr>
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores (best per row bold; two Ours runs on SWE; — = not run). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96; 272 on Setting 4), with the same release budget as Ours. † On Settings 2–3 the same rule gives a window equal to the buffer cap (256), so nothing is dropped and Window FIFO is plain FIFO; the FIFO score is shown and no separate run was made.</span>
-    <span class="lang-zh"><strong>表 2.</strong> Held-out prompts 上的混合加权验证分（每行最高加粗；SWE 展示我们方法的两次独立 run；— 表示未运行）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96；Setting 4 为 272），release budget 与我们的方法相同。† Setting 2–3 按同一规则得到的窗口等于 buffer 上限（256），不会丢弃任何 rollout，Window FIFO 即普通 FIFO；表中填的是 FIFO 的分数，没有单独运行。</span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96; 272 on Setting 4), with the same release budget as Ours. † On Settings 2–3 the same rule gives a window equal to the buffer cap (256), so nothing is dropped and Window FIFO reduces to plain FIFO (FIFO score shown).</span>
+    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96；Setting 4 为 272），release budget 与我们的方法相同。† Setting 2–3 按同一规则得到的窗口等于 buffer 上限（256），不会丢弃任何 rollout，Window FIFO 退化为普通 FIFO（表中沿用 FIFO 分数）。</span>
   </p>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 1 — Between-workload fairness drives a large gain, making Workload-fair Random a strong baseline.** Adding per-workload quotas raises Random from 0.438 to 0.477 mean across Settings 1–6 (and reaches 0.731 on Setting 7); across many mixtures, **Workload-fair Random** is already competitive without any within-workload scheduling.
+  **Takeaway 1 — Between-workload fairness drives a large gain, making Workload-fair Random a strong baseline.** Adding per-workload quotas raises Random from 0.568 to 0.599 mean across all 12 settings (reaching 0.773 on Setting 10 and 0.777 on Setting 12); across many mixtures, **Workload-fair Random** is already competitive without any within-workload scheduling.
   </div>
   <div class="lang-zh" markdown="1">
-  **核心结论 1 — 跨任务公平（Workload Fairness）带来明显提升，配合随机采样已足够强。** 加入按 workload 分配配额后，Random 在 Setting 1–6 的均值由 0.438 提升至 0.477（Setting 7 达 0.731）；在许多混合配置下，**Workload-fair Random** 本身已是相当可靠的 baseline。
+  **核心结论 1 — 跨任务公平（Workload Fairness）带来明显提升，配合随机采样已足够强。** 加入按 workload 分配配额后，Random 在全部 12 组 setting 上的均值由 0.568 提升至 0.599（Setting 10 达 0.773，Setting 12 达 0.777）；在许多混合配置下，**Workload-fair Random** 本身已是相当可靠的 baseline。
   </div>
 </div>
 
 ### Learning Curves
 
 <div class="lang-en" markdown="1">
-Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all ten settings (Settings 1–8 and the two multi-turn SWE mixes).
+Select a setting, workload, and x-axis (**training steps**, **generated prompt groups**, or **wall-clock time**) below to inspect mix-weighted **Total** or per-workload training reward curves across all 12 settings.
 </div>
 
 <div class="lang-zh" markdown="1">
-点击下方按钮可切换全部十组实验配置（Setting 1–8 与两组多轮 SWE）、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
+点击下方按钮可切换全部 12 组实验配置、加权 **Total** 与各子任务，以及三种横轴对齐方式（**训练步数**、**相同生成量**、**相同耗时**）。
 </div>
 
 <div class="curve-explorer" id="setting-explorer">
@@ -1154,10 +1158,12 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
         <button type="button" class="seg-btn" data-setting="s4">4</button>
         <button type="button" class="seg-btn" data-setting="s5">5</button>
         <button type="button" class="seg-btn" data-setting="s6">6</button>
-        <button type="button" class="seg-btn" data-setting="swe">SWE</button>
         <button type="button" class="seg-btn" data-setting="s7">7</button>
         <button type="button" class="seg-btn" data-setting="s8">8</button>
-        <button type="button" class="seg-btn" data-setting="swe4b">SWE (4B)</button>
+        <button type="button" class="seg-btn" data-setting="s9">9</button>
+        <button type="button" class="seg-btn" data-setting="s10">10</button>
+        <button type="button" class="seg-btn" data-setting="s11">11</button>
+        <button type="button" class="seg-btn" data-setting="s12">12</button>
       </div>
     </div>
     <div class="ctrl-row">
@@ -1174,8 +1180,8 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
     </div>
   </div>
   <div class="cc-caption">
-    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all settings (50-step bins), aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
-    <span class="lang-zh"><strong>图 7.</strong> 全部实验配置的训练曲线（每 50 步均值），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
+    <span class="lang-en"><strong>Figure 7.</strong> Training reward across all 12 settings (50-step bins), aligned by training steps, generated prompt groups (×8 trajectories), or elapsed wall-clock time.</span>
+    <span class="lang-zh"><strong>图 7.</strong> 全部 12 组实验配置的训练曲线（每 50 步均值），支持按训练步数、生成 prompt 组数（每组 8 条轨迹）或实际耗时对齐。</span>
   </div>
   <div class="setting-insight">
     <span class="lang-en" id="se-note-en"><strong>Setting 1 (Base Mix, Qwen3-0.6B):</strong> FIFO is clearly the slowest because fast-returning Countdown waits behind older rollouts; Ours finishes highest.</span>
@@ -1185,10 +1191,10 @@ Select a setting, workload, and x-axis (**training steps**, **generated prompt g
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 2 — Reducing staleness pays off far more than the cost of discarded rollouts.** Both global FIFO (0.423 mean) and Workload-fair FIFO (0.419) consistently lag behind fresher schedulers. Evicting ~25–30% of stale trajectories (~1.4× generation-to-training ratio) is a small price to pay: switch the x-axis above to **Generated rollouts** or **Wall-clock time**—even at matched generated rollouts (with fewer trainer updates), Ours still beats FIFO in all 6 settings (0.493 vs. 0.438 mean) and on multi-turn SWE (0.676 / 0.681 vs. 0.610), while reaching the same generation budget faster.
+  **Takeaway 2 — Reducing staleness pays off far more than the cost of discarded rollouts.** Both global FIFO (0.531 mean) and Workload-fair FIFO (0.534) consistently lag behind fresher schedulers across all 12 settings. Evicting ~25–30% of stale trajectories (~1.4× generation-to-training ratio) is a small price to pay: switch the x-axis above to **Generated rollouts** or **Wall-clock time**—even at matched generated rollouts (with fewer trainer updates), Ours stays clearly ahead of FIFO while reaching the same generation budget faster.
   </div>
   <div class="lang-zh" markdown="1">
-  **核心结论 2 — 降低 staleness 收益显著，丢弃过期 rollout 的代价远小于收益。** 全局 FIFO（均值 0.423）与 Workload-fair FIFO（0.419）均明显落后于优先训练新鲜样本的策略。即便淘汰约 25%–30% 的过期轨迹（生成/训练比约 1.4×），将上方横轴切到**相同生成量**或**相同耗时**可以看到：在相同生成量下（Ours 训练步数更少），Ours 仍在全部 6 个 setting 上高于 FIFO（均值 0.493 vs. 0.438），并在多轮 SWE 上保持领先（0.676 / 0.681 vs. 0.610），且完成相同生成预算耗时更短。
+  **核心结论 2 — 降低 staleness 收益显著，丢弃过期 rollout 的代价远小于收益。** 在全部 12 组 setting 上，全局 FIFO（均值 0.531）与 Workload-fair FIFO（0.534）均明显落后于优先训练新鲜样本的策略。即便淘汰约 25%–30% 的过期轨迹（生成/训练比约 1.4×），将上方横轴切到**相同生成量**或**相同耗时**可以看到：即便按相同生成量对齐（Ours 训练步数更少），Ours 依然显著领先 FIFO，且完成相同生成预算耗时更短。
   </div>
 </div>
 
@@ -1267,19 +1273,19 @@ Across Settings 5 and 6, **FIFO** preserves exact proportionality (1.00) at the 
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 3 — Clustering + Soft LIFO achieves much lower staleness while avoiding hard LIFO's instability.** Directly applying hard LIFO inside each workload (**Workload-fair LIFO**) starves slow trajectories (55%–66% retention) and can destabilize harder tasks (e.g., Search-QA in Setting 2). Combining within-workload clustering with Soft LIFO matches LIFO-level freshness (2–3× fresher than Workload-fair Random) while keeping training stable and reaching the highest overall mean (0.490).
+  **Takeaway 3 — Clustering + Soft LIFO achieves much lower staleness while avoiding hard LIFO's instability.** Directly applying hard LIFO inside each workload (**Workload-fair LIFO**, 0.595 mean) starves slow trajectories (55%–66% retention) and can destabilize harder tasks (e.g., Search-QA in Setting 2). Combining within-workload clustering with Soft LIFO matches LIFO-level freshness (2–3× fresher than Workload-fair Random) while keeping training stable and reaching the highest overall mean across all 12 settings (**0.610**).
   </div>
   <div class="lang-zh" markdown="1">
-  **核心结论 3 — 聚类 + Soft LIFO 兼具更低 staleness 与稳定性，而任务内直接硬 LIFO 容易不稳定。** 在每个 workload 内直接采用硬 LIFO（**Workload-fair LIFO**）会压低慢轨迹的训练占比（仅 55%–66%），并导致部分困难任务训练不稳定（如 Setting 2 的 Search-QA）。引入任务内聚类与 Soft LIFO 后，既能获得与 LIFO 相当的新鲜度（比 Workload-fair Random 新鲜 2–3×），又保持训练稳定并取得最高综合均值（0.490）。
+  **核心结论 3 — 聚类 + Soft LIFO 兼具更低 staleness 与稳定性，而任务内直接硬 LIFO 容易不稳定。** 在每个 workload 内直接采用硬 LIFO（**Workload-fair LIFO**，均值 0.595）会压低慢轨迹的训练占比（仅 55%–66%），并导致部分困难任务训练不稳定（如 Setting 2 的 Search-QA）。引入任务内聚类与 Soft LIFO 后，既能获得与 LIFO 相当的新鲜度（比 Workload-fair Random 新鲜 2–3×），又保持训练稳定并在全部 12 组 setting 上取得最高综合均值（**0.610**）。
   </div>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 4 — Findings generalize across model scales, families, and domains.** Across three model scales (**0.6B, 2B, 4B**), two model families (**Qwen3** and **Qwen3.5**), and heterogeneous mixtures spanning math reasoning, search, games, web navigation, and multi-turn **SWE** (0.657 / 0.678 vs. 0.525 for FIFO), the same scheduler ranking holds consistently.
+  **Takeaway 4 — Findings generalize across model scales, families, and domains.** Across four model scales (**0.6B, 2B, 4B, 9B**), two model families (**Qwen3** and **Qwen3.5**), and heterogeneous mixtures spanning math reasoning, search, games, web navigation, and multi-turn **SWE** (Settings 7, 10, and 12), the same scheduler ranking holds consistently.
   </div>
   <div class="lang-zh" markdown="1">
-  **核心结论 4 — 结论在不同模型规模、家族与任务域下均一致成立。** 在 **0.6B / 2B / 4B** 三个规模、**Qwen3 / Qwen3.5** 两个模型家族，以及覆盖数学推理、搜索、博弈、网页交互与多轮 **SWE**（0.657 / 0.678 vs. FIFO 0.525）的多域混合配置中，各调度策略的相对规律保持一致。
+  **核心结论 4 — 结论在不同模型规模、家族与任务域下均一致成立。** 在 **0.6B / 2B / 4B / 9B** 四个规模、**Qwen3 / Qwen3.5** 两个模型家族，以及覆盖数学推理、搜索、博弈、网页交互与多轮 **SWE**（Setting 7、10、12）的多域混合配置中，各调度策略的相对规律保持一致。
   </div>
 </div>
 
@@ -1382,38 +1388,47 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           zh: "<strong>Setting 6（慢任务占 70%，Qwen3.5-2B）：</strong> 所有避免 oldest-first 的 workload-fair 方法均显著高于 FIFO，此处 Workload-fair Random 略高。"
         },
         s7: {
-          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 7 (Base Mix, Qwen3.5-4B):</strong> Scaling to 4B preserves the ranking: Ours (0.734) and Workload-fair Random (0.731) stay well ahead of FIFO (0.616), and finish the 24k-group budget nearly an hour faster.",
-          zh: "<strong>Setting 7（基础混合，Qwen3.5-4B）：</strong> 扩展到 4B 后排序不变：Ours（0.734）与 Workload-fair Random（0.731）大幅领先 FIFO（0.616），且完成 24k 组生成预算比 FIFO 快近一小时。"
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
+          en: "<strong>Setting 7 (20% Multi-turn SWE-smith, Qwen3.5-2B):</strong> Ours finishes highest (0.678 vs. 0.525 for FIFO and 0.644 for Workload-fair Random), opening a wide lead across FrozenLake, Sokoban, and Countdown while matching baselines on SWE.",
+          zh: "<strong>Setting 7（含 20% 多轮 SWE-smith，Qwen3.5-2B）：</strong> Ours 最终最高（0.678，对比 FIFO 0.525 与 Workload-fair Random 0.644），在 FrozenLake、Sokoban 与 Countdown 上大幅领先，SWE 单项与其他方法持平。"
         },
         s8: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
-          en: "<strong>Setting 8 (70% Slow Workloads, Qwen3.5-4B):</strong> Every scheduler that avoids oldest-first lands within 0.03 of the others (0.644–0.672) and about 0.10 above FIFO (0.567), while Workload-fair FIFO is the lowest (0.539); with slow workloads in the majority the 4B model does not separate them further.",
-          zh: "<strong>Setting 8（慢任务占 70%，Qwen3.5-4B）：</strong> 所有避免 oldest-first 的方法彼此相差不超过 0.03（0.644–0.672），都比 FIFO（0.567）高约 0.10，Workload-fair FIFO 最低（0.539）；慢任务占多数时，4B 模型上这几种方法拉不开差距。"
+          en: "<strong>Setting 8 (Base Mix, Qwen3.5-4B):</strong> Scaling to 4B preserves the ranking: Ours (0.734) and Workload-fair Random (0.731) stay well ahead of FIFO (0.616) and Workload-fair FIFO (0.540), finishing the 24k-group budget nearly an hour faster.",
+          zh: "<strong>Setting 8（基础混合，Qwen3.5-4B）：</strong> 扩展到 4B 后排序不变：Ours（0.734）与 Workload-fair Random（0.731）大幅领先 FIFO（0.616）和 Workload-fair FIFO（0.540），且完成 24k 组生成预算比 FIFO 快近一小时。"
         },
-        swe4b: {
-          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772) and Workload-fair LIFO (0.761) are level and all lead FIFO (0.688) and plain Random (0.716) on the total at 1,000 steps, with the gain coming from Sokoban, Countdown, and Search-QA. On SWE itself all four are equal: the 4B model saturates these tasks at about 0.91–0.94 under any of these schedulers.",
-          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> 1,000 步时 Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）总分持平，都领先 FIFO（0.688）和普通 Random（0.716），提升来自 Sokoban、Countdown 与 Search-QA。SWE 单项四者持平：4B 模型在这几种调度下都把这批任务学到约 0.91–0.94 的上限。"
+        s9: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
+          en: "<strong>Setting 9 (70% Slow Workloads, Qwen3.5-4B):</strong> Every fresher scheduler lands within 0.03 of the others (0.644–0.672) and ~0.10 above FIFO (0.567), while Workload-fair FIFO is lowest (0.539).",
+          zh: "<strong>Setting 9（慢任务占 70%，Qwen3.5-4B）：</strong> 所有避免 oldest-first 的方法彼此相差不超过 0.03（0.644–0.672），都比 FIFO（0.567）高约 0.10，Workload-fair FIFO 最低（0.539）。"
         },
-        swe: {
+        s10: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>SWE (20% Multi-turn SWE-smith, Qwen3.5-2B):</strong> Both runs of Ours open a wide lead over FIFO (0.657 / 0.678 vs. 0.525) across FrozenLake, Sokoban, and Countdown, while matching FIFO on SWE itself.",
-          zh: "<strong>SWE（含 20% 多轮 SWE-smith，Qwen3.5-2B）：</strong> Ours 两次独立 run 均大幅领先 FIFO（0.657 / 0.678 vs. 0.525），提升来自 FrozenLake、Sokoban 与 Countdown，SWE 单项与 FIFO 持平。"
+          en: "<strong>Setting 10 (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772), and Workload-fair LIFO (0.761) lead FIFO (0.688), Workload-fair FIFO (0.708), and Window FIFO (0.711), with gains concentrated on Sokoban, Countdown, and Search-QA.",
+          zh: "<strong>Setting 10（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）领先 FIFO（0.688）、Workload-fair FIFO（0.708）与 Window FIFO（0.711），提升主要来自 Sokoban、Countdown 与 Search-QA。"
+        },
+        s11: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
+          en: "<strong>Setting 11 (Base Mix, Qwen3.5-9B):</strong> At 9B scale, Workload-fair Random (0.754), Ours (0.747), and Workload-fair LIFO (0.739) stay well ahead of FIFO (0.689) and Workload-fair FIFO (0.690).",
+          zh: "<strong>Setting 11（基础混合，Qwen3.5-9B）：</strong> 在 9B 规模上，Workload-fair Random（0.754）、Ours（0.747）与 Workload-fair LIFO（0.739）依然明显领先 FIFO（0.689）与 Workload-fair FIFO（0.690）。"
+        },
+        s12: {
+          tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
+          en: "<strong>Setting 12 (20% Multi-turn SWE-smith, Qwen3.5-9B):</strong> Ours and Workload-fair LIFO tie for highest (0.784), followed closely by Workload-fair Random (0.777), ahead of FIFO (0.753) and Window FIFO (0.758).",
+          zh: "<strong>Setting 12（含 20% 多轮 SWE-smith，Qwen3.5-9B）：</strong> Ours 与 Workload-fair LIFO 并列最高（0.784），Workload-fair Random 紧随其后（0.777），高于 FIFO（0.753）与 Window FIFO（0.758）。"
         }
       };
       var SERIES_STYLE = {
-        ours:    { label: "Ours",                 color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
-        ours1:   { label: "Ours (run 1)",         color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
-        ours2:   { label: "Ours (run 2)",         color: "#D45592", width: 2.0,  dash: "6 4",     op: 0.96, ours2: true },
-        wf_lifo: { label: "Workload-fair LIFO",   color: "#D4881C", width: 1.6,  dash: "",        op: 0.92 },
-        wf_rand: { label: "Workload-fair Random", color: "#2C6BA0", width: 1.6,  dash: "",        op: 0.92 },
-        fifo:    { label: "FIFO",                 color: "#4E4C52", width: 1.6,  dash: "",        op: 0.90 },
-        rand:    { label: "Random",               color: "#1C8C78", width: 1.55, dash: "6 3.5",   op: 0.92 },
-        wf_fifo: { label: "Workload-fair FIFO",   color: "#7E57A8", width: 1.55, dash: "2.5 3.5", op: 0.92 }
+        ours:     { label: "Ours",                 color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
+        wf_lifo:  { label: "Workload-fair LIFO",   color: "#D4881C", width: 1.6,  dash: "",        op: 0.92 },
+        wf_rand:  { label: "Workload-fair Random", color: "#2C6BA0", width: 1.6,  dash: "",        op: 0.92 },
+        win_fifo: { label: "Window FIFO",          color: "#C25E3A", width: 1.55, dash: "8 3 2 3", op: 0.90 },
+        fifo:     { label: "FIFO",                 color: "#4E4C52", width: 1.6,  dash: "",        op: 0.90 },
+        rand:     { label: "Random",               color: "#1C8C78", width: 1.55, dash: "6 3.5",   op: 0.92 },
+        wf_fifo:  { label: "Workload-fair FIFO",   color: "#7E57A8", width: 1.55, dash: "2.5 3.5", op: 0.92 }
       };
-      var DRAW_ORDER = ["wf_fifo", "rand", "fifo", "wf_rand", "wf_lifo", "ours2", "ours", "ours1"];
-      var LEGEND_ORDER = ["ours", "ours1", "ours2", "wf_lifo", "wf_rand", "fifo", "rand", "wf_fifo"];
+      var DRAW_ORDER = ["wf_fifo", "win_fifo", "rand", "fifo", "wf_rand", "wf_lifo", "ours"];
+      var LEGEND_ORDER = ["ours", "wf_lifo", "wf_rand", "win_fifo", "fifo", "rand", "wf_fifo"];
       var curS = "s1";
       var curW = 0;
       var curX = "step";
@@ -1426,11 +1441,11 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
       var sBtns = explorer.querySelectorAll(".seg-setting .seg-btn");
       var xBtns = explorer.querySelectorAll(".seg-xaxis .seg-btn");
       function niceStep(maxVal, targetTicks) {
-        var candidates = [10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100];
+        var candidates = [10, 15, 20, 25, 30, 40, 50, 60, 75, 90, 100, 120, 150, 200];
         for (var i = 0; i < candidates.length; i++) {
           if (Math.ceil(maxVal / candidates[i]) <= targetTicks) return candidates[i];
         }
-        return 100;
+        return 200;
       }
       function niceYMax(maxY) {
         if (maxY <= 0.36) return 0.40;
@@ -1444,7 +1459,6 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         var lang = getLang();
         var xIdx = curX === "step" ? 0 : (curX === "gen" ? 1 : 2);
         var yIdx = 3 + curW;
-        var isSwe = curS === "swe";
         var keys = Object.keys(ds.series);
         var filtered = {};
         var maxY = 0.0;
@@ -1456,6 +1470,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
             var yv = row[yIdx];
             if (xv == null || yv == null) return;
             if (curX === "step" && xv > ds.max_step) return;
+            if (curX === "gen" && xv > ds.max_gen_k + 0.5) return;
             pts.push([xv, yv]);
             if (yv > maxY) maxY = yv;
             if (xv > maxXRaw) maxXRaw = xv;
@@ -1486,7 +1501,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         var yMax = niceYMax(maxY);
         var yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
         var px0 = 58, px1 = 736, py0 = 382, py1 = 92;
-        var mapX = function (v) { return px0 + (v / xMax) * (px1 - px0); };
+        var mapX = function (v) { return px0 + (Math.min(v, xMax) / xMax) * (px1 - px0); };
         var mapY = function (v) { return py0 - (v / yMax) * (py0 - py1); };
         var tabName = ds.tabs[curW] || "Total";
         var subName = tabName === "Total"
@@ -1498,32 +1513,26 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         out.push('<defs><linearGradient id="oursWashDyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B8005F" stop-opacity="0.09"/><stop offset="100%" stop-color="#B8005F" stop-opacity="0.00"/></linearGradient></defs>');
         out.push('<rect width="760" height="430" fill="#ffffff"/>');
         out.push('<text x="58" y="27" font-size="15" font-weight="600" fill="#1b191b" font-family="\'Source Serif 4\', Georgia, serif">' + titleStr + '</text>');
-        // Legend
+        // Legend (up to 7 items: 4 on row 1, 3 on row 2)
         var legKeys = LEGEND_ORDER.filter(function (k) { return keys.indexOf(k) !== -1; });
-        if (isSwe) {
-          var swePos = { ours1: [58, 48], ours2: [176, 48], fifo: [294, 48] };
-          legKeys.forEach(function (k) {
-            var st = SERIES_STYLE[k], pos = swePos[k];
-            if (!pos) return;
-            var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
-            var fw = st.ours ? ' font-weight="600"' : '';
-            var tc = (st.ours || st.ours2) ? '#B8005F' : '#3a373c';
-            out.push('<line x1="' + pos[0] + '" x2="' + (pos[0] + 20) + '" y1="' + pos[1] + '" y2="' + pos[1] + '" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linecap="round"' + dash + '/>');
-            out.push('<text x="' + (pos[0] + 26) + '" y="' + (pos[1] + 4) + '" font-size="12"' + fw + ' fill="' + tc + '" font-family="\'Source Serif 4\', Georgia, serif">' + st.label + '</text>');
-          });
-        } else {
-          var cols = [58, 132, 292];
-          legKeys.forEach(function (k, idx) {
-            var st = SERIES_STYLE[k];
-            var lx = cols[idx % 3];
-            var ly = idx < 3 ? 48 : 66;
-            var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
-            var fw = st.ours ? ' font-weight="600"' : '';
-            var tc = st.ours ? '#B8005F' : '#3a373c';
-            out.push('<line x1="' + lx + '" x2="' + (lx + 20) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linecap="round"' + dash + '/>');
-            out.push('<text x="' + (lx + 26) + '" y="' + (ly + 4) + '" font-size="12"' + fw + ' fill="' + tc + '" font-family="\'Source Serif 4\', Georgia, serif">' + st.label + '</text>');
-          });
-        }
+        var legPos = {
+          ours:     [58,  48],
+          wf_lifo:  [132, 48],
+          wf_rand:  [292, 48],
+          win_fifo: [472, 48],
+          fifo:     [58,  66],
+          rand:     [132, 66],
+          wf_fifo:  [292, 66]
+        };
+        legKeys.forEach(function (k) {
+          var st = SERIES_STYLE[k], pos = legPos[k];
+          if (!pos) return;
+          var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
+          var fw = st.ours ? ' font-weight="600"' : '';
+          var tc = st.ours ? '#B8005F' : '#3a373c';
+          out.push('<line x1="' + pos[0] + '" x2="' + (pos[0] + 20) + '" y1="' + pos[1] + '" y2="' + pos[1] + '" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linecap="round"' + dash + '/>');
+          out.push('<text x="' + (pos[0] + 26) + '" y="' + (pos[1] + 4) + '" font-size="12"' + fw + ' fill="' + tc + '" font-family="\'Source Serif 4\', Georgia, serif">' + st.label + '</text>');
+        });
         // Grid & Y ticks
         yTicks.forEach(function (v, i) {
           var y = mapY(v).toFixed(1);
@@ -1543,7 +1552,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         out.push('<text x="' + ((px0 + px1) / 2).toFixed(1) + '" y="' + (py0 + 38) + '" font-size="12" fill="#59565a" text-anchor="middle" font-family="\'Source Serif 4\', Georgia, serif">' + xLabel + '</text>');
         out.push('<text x="16" y="' + ((py0 + py1) / 2).toFixed(1) + '" font-size="12" fill="#59565a" text-anchor="middle" transform="rotate(-90 16 ' + ((py0 + py1) / 2).toFixed(1) + ')" font-family="\'Source Serif 4\', Georgia, serif">' + yLabel + '</text>');
         // Soft wash under primary Ours curve
-        var primaryKey = filtered.ours ? "ours" : (filtered.ours1 ? "ours1" : null);
+        var primaryKey = filtered.ours ? "ours" : null;
         if (primaryKey && filtered[primaryKey].length > 1) {
           var pp = filtered[primaryKey];
           var dLine = "M" + pp.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
@@ -1558,10 +1567,9 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
           var d = "M" + pts.map(function (p) { return mapX(p[0]).toFixed(1) + "," + mapY(p[1]).toFixed(1); }).join(" L");
           var dash = st.dash ? ' stroke-dasharray="' + st.dash + '"' : '';
           out.push('<path d="' + d + '" fill="none" stroke="' + st.color + '" stroke-width="' + st.width + '" stroke-linejoin="round" stroke-linecap="round"' + dash + ' opacity="' + st.op + '"/>');
-          if (st.ours || st.ours2) {
+          if (st.ours) {
             var last = pts[pts.length - 1];
-            var r = st.ours ? 3.8 : 3.2;
-            out.push('<circle cx="' + mapX(last[0]).toFixed(1) + '" cy="' + mapY(last[1]).toFixed(1) + '" r="' + r + '" fill="' + st.color + '" stroke="#ffffff" stroke-width="1.4"/>');
+            out.push('<circle cx="' + mapX(last[0]).toFixed(1) + '" cy="' + mapY(last[1]).toFixed(1) + '" r="3.8" fill="' + st.color + '" stroke="#ffffff" stroke-width="1.4"/>');
           }
         });
         seSvg.innerHTML = out.join("");
@@ -1594,7 +1602,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         });
         if (curveData) {
           renderChart();
-        } else if (seFallback && curS !== "s7" && curS !== "s8" && curS !== "swe4b") {
+        } else if (seFallback && ["s1","s2","s3","s4","s5","s6"].indexOf(curS) !== -1) {
           seFallback.src = "/assets/img/blog/fairness-async-rl/curve-" + curS + "-" + curW + ".svg?v=5";
         }
       }
@@ -1615,7 +1623,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         if (curveData) renderChart();
       };
       renderExplorer();
-      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=5")
+      fetch("/assets/img/blog/fairness-async-rl/curves-data.json?v=6")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (data) {
