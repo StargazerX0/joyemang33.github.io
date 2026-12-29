@@ -870,7 +870,7 @@ $$
 <div class="lang-en" markdown="1">
 The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs. Advantages are group-centered without standard-deviation normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, over a **group size of 8** rollouts per prompt. Each training step uses a **batch size of 128 trajectories** (16 prompt groups × 8 rollouts), optimized with **SGD** (`lr = 0.02`, gradient-norm clipping `1.0`) and sampling temperature `1.0`.
 
-**System & workloads.** Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO**, **Random**, and **Window FIFO**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
+**System & workloads.** Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers) with generation throughput held at ~1.4× training consumption and a staleness eviction cap of $$k = 256 / 512$$ ($$k = 256$$ for 1,000-step runs; $$k = 512$$ for the 2,000-step Setting 4 run). To mirror real tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s), so fast rollouts return in seconds while slow ones take hundreds of seconds. We compare workload-agnostic **FIFO** and **Random**, per-workload quota baselines (**Workload-fair FIFO / Random / LIFO**), and **Ours** ($$K = 8$$). All runs are single seeds; repeating a run shifts the final weighted score by 0.03–0.08.
 
 **Multi-turn SWE dataset.** For the SWE-mixed settings (Settings 7, 10, and 12), we construct a multi-turn software-engineering workload from [SWE-smith](https://github.com/SWE-bench/SWE-smith), where each episode runs inside an isolated Docker container (up to 10 turns of shell commands, search-replace edits, and patch submission, scored by unit-test pass/fail). Starting from Python bug-fixing instances across 58 open-source repositories, we verify gold patches end-to-end and filter for tasks solvable by Qwen3.5-2B in multi-turn interaction (≥2/16 pass rate). This yields **390 training tasks** across 48 repositories and a strictly disjoint held-out validation set (evaluated at `avg@16`): **45 tasks** in Setting 7 (32 from training repositories, 13 from unseen repositories), expanded to **102 tasks** across 39 repositories in Settings 10 and 12 (61 from training repositories, 41 from unseen repositories).
 </div>
@@ -878,7 +878,7 @@ The expectation $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sample
 <div class="lang-zh" markdown="1">
 其中期望 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 基于 sampler 的 top-128 logprob 估计；advantage 采用不做标准差归一化的组内中心化 $$A = 2\,(r - \bar{r}_{\text{group}})$$（**group size = 8**）。每个训练步的 **batch size 为 128 条 trajectory**（16 个 prompt × 8 条 rollout），使用 **SGD** 优化器（`lr = 0.02`，梯度范数裁剪 `1.0`），采样温度 `1.0`。
 
-**系统与任务配置。** 每次实验使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random** / **Window FIFO**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
+**系统与任务配置。** 每次实验使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM sampler），生成量维持在训练量的约 1.4 倍，staleness 淘汰上限为 $$k = 256 / 512$$（1,000 步实验取 $$k = 256$$，2,000 步的 Setting 4 取 $$k = 512$$）。为模拟真实工具与验证耗时，我们为每轮交互加入固定延迟（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比不区分 workload 的 **FIFO** / **Random**、仅加跨任务配额的 **Workload-fair FIFO / Random / LIFO**，以及完整算法 **Ours**（$$K = 8$$）。所有结果均为单次 run，重复实验的最终加权分波动约为 0.03–0.08。
 
 **多轮 SWE 数据集。** 在包含 SWE 的实验配置（Setting 7、10、12）中，我们基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建了多轮软件工程任务：每条 trajectory 在隔离的 Docker 容器内运行（最多 10 轮 shell 命令、代码搜索替换与提交，按单元测试通过与否给出二值 reward）。我们从 58 个开源 Python 仓库的 bug 修复任务出发，端到端验证 gold patch 并筛选出 Qwen3.5-2B 在多轮交互下可解的任务（通过率 ≥2/16），最终得到 **390 个训练任务**（覆盖 48 个仓库）以及完全无交集的 held-out 验证集（均按 `avg@16` 评估）：Setting 7 使用 **45 个验证任务**（32 个来自训练集仓库，13 个来自未见仓库）；Setting 10 与 12 进一步扩展为 **102 个验证任务**（覆盖 39 个仓库，其中 61 个来自训练集仓库，41 个来自未见仓库）。
 </div>
@@ -978,7 +978,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <th class="nowrap">Setting</th>
         <th class="num">FIFO</th>
         <th class="num">Random</th>
-        <th class="num">Window<br>FIFO</th>
         <th class="num">Workload-fair<br>FIFO</th>
         <th class="num">Workload-fair<br>Random</th>
         <th class="num">Workload-fair<br>LIFO</th>
@@ -990,7 +989,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">1</td>
         <td class="num">0.198</td>
         <td class="num">0.278</td>
-        <td class="num">0.290</td>
         <td class="num">0.305</td>
         <td class="num">0.291</td>
         <td class="num">0.300</td>
@@ -1000,7 +998,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
         <td class="num">0.423</td>
-        <td class="num">0.357</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
         <td class="num">0.432</td>
@@ -1010,7 +1007,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
         <td class="num">0.298</td>
-        <td class="num">0.345</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
         <td class="num">0.323</td>
@@ -1020,7 +1016,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">4</td>
         <td class="num">0.553</td>
         <td class="num">0.538</td>
-        <td class="num">0.558</td>
         <td class="num">0.491</td>
         <td class="num">0.540</td>
         <td class="num">0.556</td>
@@ -1030,7 +1025,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
         <td class="num">0.596</td>
-        <td class="num">0.500</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
         <td class="num">0.642</td>
@@ -1040,7 +1034,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
         <td class="num">0.493</td>
-        <td class="num">0.549</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
         <td class="num">0.572</td>
@@ -1050,7 +1043,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">7</td>
         <td class="num">0.525</td>
         <td class="num">0.632</td>
-        <td class="num">0.648</td>
         <td class="num">0.646</td>
         <td class="num">0.644</td>
         <td class="num">0.672</td>
@@ -1060,7 +1052,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">8</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
-        <td class="num">0.712</td>
         <td class="num">0.540</td>
         <td class="num">0.731</td>
         <td class="num">0.684</td>
@@ -1070,7 +1061,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">9</td>
         <td class="num">0.567</td>
         <td class="num">0.659</td>
-        <td class="num">0.646</td>
         <td class="num">0.539</td>
         <td class="num">0.644</td>
         <td class="num"><strong>0.672</strong></td>
@@ -1080,7 +1070,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">10</td>
         <td class="num">0.688</td>
         <td class="num">0.716</td>
-        <td class="num">0.711</td>
         <td class="num">0.708</td>
         <td class="num"><strong>0.773</strong></td>
         <td class="num">0.761</td>
@@ -1090,7 +1079,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">11</td>
         <td class="num">0.689</td>
         <td class="num">0.738</td>
-        <td class="num">0.719</td>
         <td class="num">0.690</td>
         <td class="num"><strong>0.754</strong></td>
         <td class="num">0.739</td>
@@ -1100,7 +1088,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">12</td>
         <td class="num">0.753</td>
         <td class="num">0.770</td>
-        <td class="num">0.758</td>
         <td class="num">0.771</td>
         <td class="num">0.777</td>
         <td class="num"><strong>0.784</strong></td>
@@ -1110,7 +1097,6 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
         <td class="nowrap">Mean</td>
         <td class="num">0.531</td>
         <td class="num">0.568</td>
-        <td class="num">0.566</td>
         <td class="num">0.534</td>
         <td class="num">0.599</td>
         <td class="num">0.595</td>
@@ -1119,8 +1105,8 @@ Table 2 reports mix-weighted held-out validation scores at matched training step
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings). Window FIFO: one global FIFO queue that drops rollouts older than 96 policy versions (144 on Settings 5–6, where Search-QA rollouts arrive older than 96; 272 on Setting 4), with the same release budget as Ours. <em>On Settings 2–3 the same rule gives a window equal to the buffer cap (256), so nothing is dropped and Window FIFO is plain FIFO; the FIFO score is shown and no separate run was made.</em></span>
-    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。Window FIFO：单个全局 FIFO 队列，丢弃超过 96 个策略版本的 rollout（Setting 5–6 为 144，因为那里 Search-QA 的 rollout 到达时已超过 96；Setting 4 为 272），release budget 与我们的方法相同。<em>在 Setting 2–3 中，按同一规则得到的窗口等于 buffer 上限（256），不会丢弃任何 rollout，Window FIFO 即退化为普通 FIFO；表中沿用 FIFO 分数，未单独重跑。</em></span>
+    <span class="lang-en"><strong>Table 2.</strong> Mix-weighted held-out validation scores across all 12 settings (best per row bold; Mean computed over all 12 settings).</span>
+    <span class="lang-zh"><strong>表 2.</strong> 全部 12 组 setting 在 held-out prompts 上的混合加权验证分（每行最高加粗；Mean 为全部 12 组均值）。</span>
   </p>
 </div>
 
@@ -1411,8 +1397,8 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         },
         s10: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>Setting 10 (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772), and Workload-fair LIFO (0.761) lead FIFO (0.688), Workload-fair FIFO (0.708), and Window FIFO (0.711), with gains concentrated on Sokoban, Countdown, and Search-QA.",
-          zh: "<strong>Setting 10（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）领先 FIFO（0.688）、Workload-fair FIFO（0.708）与 Window FIFO（0.711），提升主要来自 Sokoban、Countdown 与 Search-QA。"
+          en: "<strong>Setting 10 (20% Multi-turn SWE-smith, Qwen3.5-4B):</strong> Workload-fair Random (0.773), Ours (0.772), and Workload-fair LIFO (0.761) lead FIFO (0.688) and Workload-fair FIFO (0.708), with gains concentrated on Sokoban, Countdown, and Search-QA.",
+          zh: "<strong>Setting 10（含 20% 多轮 SWE-smith，Qwen3.5-4B）：</strong> Workload-fair Random（0.773）、Ours（0.772）与 Workload-fair LIFO（0.761）领先 FIFO（0.688）与 Workload-fair FIFO（0.708），提升主要来自 Sokoban、Countdown 与 Search-QA。"
         },
         s11: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown"],
@@ -1421,21 +1407,20 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         },
         s12: {
           tabs: ["Total", "Search-QA", "FrozenLake", "Sokoban", "Countdown", "SWE"],
-          en: "<strong>Setting 12 (20% Multi-turn SWE-smith, Qwen3.5-9B):</strong> Ours and Workload-fair LIFO tie for highest (0.784), followed closely by Workload-fair Random (0.777), ahead of FIFO (0.753) and Window FIFO (0.758).",
-          zh: "<strong>Setting 12（含 20% 多轮 SWE-smith，Qwen3.5-9B）：</strong> Ours 与 Workload-fair LIFO 并列最高（0.784），Workload-fair Random 紧随其后（0.777），高于 FIFO（0.753）与 Window FIFO（0.758）。"
+          en: "<strong>Setting 12 (20% Multi-turn SWE-smith, Qwen3.5-9B):</strong> Ours and Workload-fair LIFO tie for highest (0.784), followed closely by Workload-fair Random (0.777), ahead of FIFO (0.753) and Random (0.770).",
+          zh: "<strong>Setting 12（含 20% 多轮 SWE-smith，Qwen3.5-9B）：</strong> Ours 与 Workload-fair LIFO 并列最高（0.784），Workload-fair Random 紧随其后（0.777），高于 FIFO（0.753）与 Random（0.770）。"
         }
       };
       var SERIES_STYLE = {
         ours:     { label: "Ours",                 color: "#B8005F", width: 2.5,  dash: "",        op: 1.0,  ours: true },
         wf_lifo:  { label: "Workload-fair LIFO",   color: "#D4881C", width: 1.6,  dash: "",        op: 0.92 },
         wf_rand:  { label: "Workload-fair Random", color: "#2C6BA0", width: 1.6,  dash: "",        op: 0.92 },
-        win_fifo: { label: "Window FIFO",          color: "#C25E3A", width: 1.55, dash: "8 3 2 3", op: 0.90 },
         fifo:     { label: "FIFO",                 color: "#4E4C52", width: 1.6,  dash: "",        op: 0.90 },
         rand:     { label: "Random",               color: "#1C8C78", width: 1.55, dash: "6 3.5",   op: 0.92 },
         wf_fifo:  { label: "Workload-fair FIFO",   color: "#7E57A8", width: 1.55, dash: "2.5 3.5", op: 0.92 }
       };
-      var DRAW_ORDER = ["wf_fifo", "win_fifo", "rand", "fifo", "wf_rand", "wf_lifo", "ours"];
-      var LEGEND_ORDER = ["ours", "wf_lifo", "wf_rand", "win_fifo", "fifo", "rand", "wf_fifo"];
+      var DRAW_ORDER = ["wf_fifo", "rand", "fifo", "wf_rand", "wf_lifo", "ours"];
+      var LEGEND_ORDER = ["ours", "wf_lifo", "wf_rand", "fifo", "rand", "wf_fifo"];
       var curS = "s1";
       var curW = 0;
       var curM = "reward";
@@ -1506,7 +1491,7 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         var lang = getLang();
         var xIdx = curX === "step" ? 0 : (curX === "gen" ? 1 : 2);
         var yIdx = 3 + curW;
-        var keys = Object.keys(ds.series);
+        var keys = DRAW_ORDER.filter(function (k) { return !!ds.series[k]; });
         var filtered = {};
         var minY = Infinity;
         var maxY = -Infinity;
@@ -1579,16 +1564,15 @@ Our full paper is coming soon. In the meantime, please cite this blog post if yo
         out.push('<defs><linearGradient id="oursWashDyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B8005F" stop-opacity="0.09"/><stop offset="100%" stop-color="#B8005F" stop-opacity="0.00"/></linearGradient></defs>');
         out.push('<rect width="760" height="430" fill="#ffffff"/>');
         out.push('<text x="58" y="27" font-size="15" font-weight="600" fill="#1b191b" font-family="\'Source Serif 4\', Georgia, serif">' + titleStr + '</text>');
-        // Legend (up to 7 items: 4 on row 1, 3 on row 2)
+        // Legend (6 items: 3 on row 1, 3 on row 2)
         var legKeys = LEGEND_ORDER.filter(function (k) { return keys.indexOf(k) !== -1; });
         var legPos = {
           ours:     [58,  48],
-          wf_lifo:  [132, 48],
-          wf_rand:  [292, 48],
-          win_fifo: [472, 48],
+          wf_lifo:  [136, 48],
+          wf_rand:  [302, 48],
           fifo:     [58,  66],
-          rand:     [132, 66],
-          wf_fifo:  [292, 66]
+          rand:     [136, 66],
+          wf_fifo:  [302, 66]
         };
         legKeys.forEach(function (k) {
           var st = SERIES_STYLE[k], pos = legPos[k];
