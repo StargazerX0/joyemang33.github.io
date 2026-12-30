@@ -1282,6 +1282,156 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
   </div>
 </div>
 
+### Ablations
+
+<div class="lang-en" markdown="1">
+Table 3 removes one component of the scheduler at a time on the six larger settings (7&ndash;12). Each cell is a single run at 1,000 training steps, and run-to-run differences of 0.02&ndash;0.05 are normal at this scale, so only consistent patterns should be read.
+</div>
+
+<div class="lang-zh" markdown="1">
+表 3 在较大的六组 setting（7&ndash;12）上每次去掉 scheduler 的一个组件。每个格子都是单次 run 在 1,000 训练步的结果；这个规模下 run 之间相差 0.02&ndash;0.05 很常见，所以只应该读一致出现的规律。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Setting</th>
+        <th class="num col-ours">Ours</th>
+        <th class="num">Hard LIFO<br>in cluster</th>
+        <th class="num">No quota<br>waiting</th>
+        <th class="num">No<br>clustering</th>
+        <th class="num">No<br>eviction</th>
+        <th class="num">No clustering,<br>no eviction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">7</td>
+        <td class="num col-ours">0.678</td>
+        <td class="num">0.713</td>
+        <td class="num"><strong>0.730</strong></td>
+        <td class="num">0.677</td>
+        <td class="num">0.681</td>
+        <td class="num">0.701</td>
+      </tr>
+      <tr>
+        <td class="nowrap">8</td>
+        <td class="num col-ours"><strong>0.734</strong></td>
+        <td class="num">0.731</td>
+        <td class="num">0.720</td>
+        <td class="num">0.690</td>
+        <td class="num">0.686</td>
+        <td class="num">0.694</td>
+      </tr>
+      <tr>
+        <td class="nowrap">9</td>
+        <td class="num col-ours">0.663</td>
+        <td class="num">0.680</td>
+        <td class="num">0.691</td>
+        <td class="num">0.622</td>
+        <td class="num">0.662</td>
+        <td class="num"><strong>0.703</strong></td>
+      </tr>
+      <tr>
+        <td class="nowrap">10</td>
+        <td class="num col-ours">0.772</td>
+        <td class="num"><strong>0.782</strong></td>
+        <td class="num">0.769</td>
+        <td class="num">0.745</td>
+        <td class="num">&mdash;</td>
+        <td class="num">0.739</td>
+      </tr>
+      <tr>
+        <td class="nowrap">11</td>
+        <td class="num col-ours">0.747</td>
+        <td class="num">0.746</td>
+        <td class="num"><strong>0.762</strong></td>
+        <td class="num">0.736</td>
+        <td class="num">0.752</td>
+        <td class="num">0.752</td>
+      </tr>
+      <tr>
+        <td class="nowrap">12</td>
+        <td class="num col-ours">0.784</td>
+        <td class="num"><strong>0.804</strong></td>
+        <td class="num">0.799</td>
+        <td class="num">0.776</td>
+        <td class="num">&mdash;</td>
+        <td class="num">0.783</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 3.</strong> Component ablations on Settings 7&ndash;12 (mix-weighted held-out validation score, single runs, best per row bold; &mdash; = not run). "No quota waiting" never waits for a slow workload, so workloads are trained in proportion to their arrivals.</span>
+    <span class="lang-zh"><strong>表 3.</strong> Setting 7&ndash;12 上的组件消融（mix-weighted held-out validation score，单次 run，每行最高加粗；&mdash; 表示未跑）。"No quota waiting" 不等待慢的 workload，各 workload 按到达比例被训练。</span>
+  </p>
+</div>
+
+<div class="lang-en" markdown="1">
+Two patterns are consistent. **Removing clustering lowers the score in all six settings** (by 0.001&ndash;0.044), which supports the within-workload fairness step. The other components are not separated from the full method at this sample size: hard LIFO inside a cluster and dropping the quota wait are each within noise of Ours, and are nominally higher on the SWE-heavy settings.
+</div>
+
+<div class="lang-zh" markdown="1">
+有两点是一致的。**去掉 clustering 在六组 setting 上都更低**（低 0.001&ndash;0.044），支持 within-workload fairness 这一步。其余组件在当前样本量下与完整方法分不开：cluster 内改用 hard LIFO、以及不做 quota 等待，都在 Ours 的噪声范围内，在 SWE 占比高的 setting 上名义上还略高。
+</div>
+
+<div class="lang-en" markdown="1">
+We also ran a first test of the importance-sampling idea in the next section: take the "No quota waiting" variant and multiply each workload's advantages by $$p_j / \hat{p}_j$$ (clipped to $$[0.5, 2]$$).
+</div>
+
+<div class="lang-zh" markdown="1">
+我们还对下一节里的 importance sampling 想法做了初步测试：在 "No quota waiting" 的基础上，把每个 workload 的 advantage 乘以 $$p_j / \hat{p}_j$$（裁剪到 $$[0.5, 2]$$）。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Setting</th>
+        <th class="num">No quota waiting</th>
+        <th class="num">No quota waiting<br>+ advantage reweighting</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">6</td>
+        <td class="num"><strong>0.608</strong></td>
+        <td class="num">0.592</td>
+      </tr>
+      <tr>
+        <td class="nowrap">7</td>
+        <td class="num"><strong>0.730</strong></td>
+        <td class="num">0.690</td>
+      </tr>
+      <tr>
+        <td class="nowrap">8</td>
+        <td class="num">0.720</td>
+        <td class="num"><strong>0.738</strong></td>
+      </tr>
+      <tr>
+        <td class="nowrap">9</td>
+        <td class="num"><strong>0.691</strong></td>
+        <td class="num">0.637</td>
+      </tr>
+      <tr>
+        <td class="nowrap">10</td>
+        <td class="num"><strong>0.769</strong></td>
+        <td class="num">0.753</td>
+      </tr>
+      <tr class="midrule row-summary">
+        <td class="nowrap">Mean</td>
+        <td class="num"><strong>0.704</strong></td>
+        <td class="num">0.682</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 4.</strong> Advantage reweighting on top of "No quota waiting" (single runs, 1,000 steps). No consistent gain so far: one setting improves by 0.018, four get worse.</span>
+    <span class="lang-zh"><strong>表 4.</strong> 在 "No quota waiting" 上加 advantage reweighting（单次 run，1,000 步）。目前没有一致的提升：一组高 0.018，四组变低。</span>
+  </p>
+</div>
+
 ## Future Discussion
 
 <div class="lang-en" markdown="1">
