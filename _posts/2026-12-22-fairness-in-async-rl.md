@@ -870,7 +870,7 @@ $$
 <div class="lang-en" markdown="1">
 Here $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs, and advantages are group-centered without std normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, with group size 8. Each step uses a batch size of 128 trajectories (16 prompt groups × 8), optimized with SGD (`lr = 0.02`, grad-norm clip `1.0`, temperature `1.0`).
 
-Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
+Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Windowed FIFO** (greedy selection inside a sliding window at the head of the queue, following [Sec. 6.2.4 here](https://arxiv.org/abs/2605.26494)), **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
 
 For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software-engineering tasks built from [SWE-smith](https://github.com/SWE-bench/SWE-smith) (up to 10 turns in Docker, scored by unit tests). After verifying gold patches across 58 Python repos and filtering for Qwen3.5-2B solvability (≥2/16 pass rate), we obtain **390 training tasks** (48 repos) and a disjoint held-out eval set (`avg@16`): **45 tasks** in Setting 7 (32 seen, 13 unseen repos), expanded to **102 tasks** across 39 repos in Settings 10 and 12 (61 seen, 41 unseen).
 </div>
@@ -878,7 +878,7 @@ For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software
 <div class="lang-zh" markdown="1">
 这里 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 用 sampler 的 top-128 logprobs 估计，advantage 做 group-centering 但不做 std normalization，$$A = 2\,(r - \bar{r}_{\text{group}})$$，group size 为 8。每步 batch size 为 128 条 trajectories（16 groups × 8），用 SGD 优化（`lr = 0.02`，grad-norm clip `1.0`，temperature `1.0`）。
 
-系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
+系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Windowed FIFO**（在队头的滑动窗口内 greedy 选取，做法参照[这篇论文的 6.2.4 节](https://arxiv.org/abs/2605.26494)）、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
 
 在 multi-turn SWE 的配置（Setting 7、10、12）中，我们混入了 20% 基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建的 SWE tasks（Docker 容器内最多 10 turns，按 unit test 给 0/1 reward）。我们在 58 个 Python repos 上验证 gold patch，并筛选 Qwen3.5-2B 可解的题目（pass rate ≥ 2/16），得到 **390 个 train tasks**（48 个 repos）和完全不相交的 held-out eval set（`avg@16`）：Setting 7 使用 **45 个 tasks**（32 seen、13 unseen repos），Setting 10 和 12 扩展到 **102 个 tasks**（39 个 repos，61 seen、41 unseen）。
 </div>
@@ -977,6 +977,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <th class="nowrap">Setting</th>
         <th class="num">FIFO</th>
+        <th class="num">Windowed<br>FIFO</th>
         <th class="num">Random</th>
         <th class="num">Workload-fair<br>FIFO</th>
         <th class="num">Workload-fair<br>Random</th>
@@ -988,6 +989,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">1</td>
         <td class="num">0.198</td>
+        <td class="num">0.292</td>
         <td class="num">0.278</td>
         <td class="num">0.305</td>
         <td class="num">0.291</td>
@@ -997,6 +999,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">2</td>
         <td class="num">0.357</td>
+        <td class="num">0.407</td>
         <td class="num">0.423</td>
         <td class="num">0.366</td>
         <td class="num"><strong>0.439</strong></td>
@@ -1006,6 +1009,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">3</td>
         <td class="num">0.345</td>
+        <td class="num">0.344</td>
         <td class="num">0.298</td>
         <td class="num">0.333</td>
         <td class="num"><strong>0.353</strong></td>
@@ -1015,6 +1019,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">4</td>
         <td class="num">0.553</td>
+        <td class="num">0.473</td>
         <td class="num">0.538</td>
         <td class="num">0.491</td>
         <td class="num">0.540</td>
@@ -1024,6 +1029,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule">
         <td class="nowrap">5</td>
         <td class="num">0.567</td>
+        <td class="num">0.499</td>
         <td class="num">0.596</td>
         <td class="num">0.517</td>
         <td class="num">0.602</td>
@@ -1033,6 +1039,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">6</td>
         <td class="num">0.517</td>
+        <td class="num">0.471</td>
         <td class="num">0.493</td>
         <td class="num">0.503</td>
         <td class="num"><strong>0.635</strong></td>
@@ -1042,6 +1049,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">7</td>
         <td class="num">0.525</td>
+        <td class="num">0.621</td>
         <td class="num">0.632</td>
         <td class="num">0.646</td>
         <td class="num">0.644</td>
@@ -1050,6 +1058,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       </tr>
       <tr class="midrule">
         <td class="nowrap">8</td>
+        <td class="num">0.616</td>
         <td class="num">0.616</td>
         <td class="num">0.673</td>
         <td class="num">0.540</td>
@@ -1060,6 +1069,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">9</td>
         <td class="num">0.567</td>
+        <td class="num">0.563</td>
         <td class="num">0.659</td>
         <td class="num">0.539</td>
         <td class="num">0.644</td>
@@ -1069,6 +1079,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">10</td>
         <td class="num">0.688</td>
+        <td class="num">0.687</td>
         <td class="num">0.716</td>
         <td class="num">0.708</td>
         <td class="num"><strong>0.773</strong></td>
@@ -1078,6 +1089,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule">
         <td class="nowrap">11</td>
         <td class="num">0.689</td>
+        <td class="num">0.709</td>
         <td class="num">0.738</td>
         <td class="num">0.690</td>
         <td class="num"><strong>0.754</strong></td>
@@ -1087,6 +1099,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr>
         <td class="nowrap">12</td>
         <td class="num">0.753</td>
+        <td class="num">0.742</td>
         <td class="num">0.770</td>
         <td class="num">0.771</td>
         <td class="num">0.777</td>
@@ -1096,6 +1109,7 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
       <tr class="midrule row-summary">
         <td class="nowrap">Mean</td>
         <td class="num">0.531</td>
+        <td class="num">0.535</td>
         <td class="num">0.568</td>
         <td class="num">0.534</td>
         <td class="num">0.599</td>
@@ -1112,10 +1126,10 @@ Table 2 shows the mix-weighted held-out scores across all 12 settings at matched
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 1 — Buffer scheduling is fundamentally a trade-off between selection bias (fairness) and staleness.** Both shift the effective training gradient away from the target gradient, and we do not know a priori which one dominates in a given regime. Table 2 illustrates one extreme: **FIFO (0.531)** is strictly fair with minimal selection bias, yet lags far behind due to high staleness. Once we protect between-workload fairness and move away from FIFO's staleness extreme, even **Workload-fair Random (0.599)** captures most of the gain.
+  **Takeaway 1 — Buffer scheduling is fundamentally a trade-off between selection bias (fairness) and staleness.** Both shift the effective training gradient away from the target gradient, and we do not know a priori which one dominates in a given regime. Table 2 illustrates one extreme: **FIFO (0.531)** is strictly fair with minimal selection bias, yet lags far behind due to high staleness. **Windowed FIFO (0.535)**, which reorders only inside a sliding window at the head of the queue, stays at FIFO's level (above it on 4 of 12 settings, below on 7). Once we protect between-workload fairness and move away from FIFO's staleness extreme, even **Workload-fair Random (0.599)** captures most of the gain.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 1 — 本质上是 selection bias（fairness）和 staleness 之间的 trade-off。** 这两个因素共同决定了实际训练 gradient 的偏移，而我们在不同的 regime 下并不事先知道哪一边更关键。表 2 直接体现了其中一个极端：**FIFO（0.531）** 几乎严格 fair、selection bias 最小，却因 staleness 过高明显落后；只要保证 between-workload fairness 并避开 FIFO 的极端 staleness，哪怕最简单的 **Workload-fair Random（0.599）** 就已经拿到了大部分收益。
+  **Takeaway 1 — 本质上是 selection bias（fairness）和 staleness 之间的 trade-off。** 这两个因素共同决定了实际训练 gradient 的偏移，而我们在不同的 regime 下并不事先知道哪一边更关键。表 2 直接体现了其中一个极端：**FIFO（0.531）** 几乎严格 fair、selection bias 最小，却因 staleness 过高明显落后；只在队头滑动窗口内重排的 **Windowed FIFO（0.535）** 与 FIFO 持平（12 组里 4 组更高、7 组更低）；只要保证 between-workload fairness 并避开 FIFO 的极端 staleness，哪怕最简单的 **Workload-fair Random（0.599）** 就已经拿到了大部分收益。
   </div>
 </div>
 
