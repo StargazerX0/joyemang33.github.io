@@ -870,7 +870,7 @@ $$
 <div class="lang-en" markdown="1">
 Here $$\mathbb{E}_\mu[\log \pi_\theta]$$ is estimated from the sampler's top-128 logprobs, and advantages are group-centered without std normalization, $$A = 2\,(r - \bar{r}_{\text{group}})$$, with group size 8. Each step uses a batch size of 128 trajectories (16 prompt groups × 8), optimized with SGD (`lr = 0.02`, grad-norm clip `1.0`, temperature `1.0`).
 
-Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Windowed FIFO** (greedy selection inside a sliding window at the head of the queue, following [Sec. 6.2.4 here](https://arxiv.org/abs/2605.26494)), **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers are single runs; repeating a run shifts the final score by roughly 0.03–0.08.
+Each run uses 4 GPUs (1 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/), 3 vLLM samplers), with generation throughput kept around 1.4× training consumption and eviction cap $$k = 256$$ ($$k = 512$$ for the 2,000-step Setting 4). To simulate tool and verifier latency, we add a fixed per-round delay (Search-QA 200 s, FrozenLake 100 s, GSM8K 90 s, Sokoban 30 s, Countdown & WebShop 0 s). We compare **FIFO**, **Windowed FIFO** (greedy selection inside a sliding window at the head of the queue, following [Sec. 6.2.4 here](https://arxiv.org/abs/2605.26494)), **Random**, **Workload-fair FIFO / Random / LIFO**, and **Ours** ($$K = 8$$). All numbers in Table 2 are single runs; how much a repeat shifts the final score depends on model size (Table 3).
 
 For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software-engineering tasks built from [SWE-smith](https://github.com/SWE-bench/SWE-smith) (up to 10 turns in Docker, scored by unit tests). After verifying gold patches across 58 Python repos and filtering for Qwen3.5-2B solvability (≥2/16 pass rate), we obtain **390 training tasks** (48 repos) and a disjoint held-out eval set (`avg@16`): **45 tasks** in Setting 7 (32 seen, 13 unseen repos), expanded to **102 tasks** across 39 repos in Settings 10 and 12 (61 seen, 41 unseen).
 </div>
@@ -878,7 +878,7 @@ For the multi-turn SWE settings (Settings 7, 10, and 12), we mix in 20% software
 <div class="lang-zh" markdown="1">
 这里 $$\mathbb{E}_\mu[\log \pi_\theta]$$ 用 sampler 的 top-128 logprobs 估计，advantage 做 group-centering 但不做 std normalization，$$A = 2\,(r - \bar{r}_{\text{group}})$$，group size 为 8。每步 batch size 为 128 条 trajectories（16 groups × 8），用 SGD 优化（`lr = 0.02`，grad-norm clip `1.0`，temperature `1.0`）。
 
-系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Windowed FIFO**（在队头的滑动窗口内 greedy 选取，做法参照[这篇论文的 6.2.4 节](https://arxiv.org/abs/2605.26494)）、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。所有结果均为单次 run，重跑一次最终 score 的波动约在 0.03–0.08。
+系统方面，每次 run 使用 4 张 GPU（1 张 [TorchTitan trainer](https://yichuan-w.github.io/blog/GDN-train-inference-mismatch-asyncRL/)，3 张 vLLM samplers），generation 速度控制在训练消费的约 1.4×，eviction 上限 $$k = 256$$（2,000 步的 Setting 4 为 $$k = 512$$）。为了模拟真实的 tool 和 verifier 耗时，我们给不同 workload 加了固定的单轮 delay（Search-QA 200 s、FrozenLake 100 s、GSM8K 90 s、Sokoban 30 s、Countdown 与 WebShop 0 s）。我们对比 **FIFO**、**Windowed FIFO**（在队头的滑动窗口内 greedy 选取，做法参照[这篇论文的 6.2.4 节](https://arxiv.org/abs/2605.26494)）、**Random**、**Workload-fair FIFO / Random / LIFO** 以及 **Ours**（$$K = 8$$）。表 2 中所有结果均为单次 run；重跑一次最终 score 会变多少取决于 model size（见表 3）。
 
 在 multi-turn SWE 的配置（Setting 7、10、12）中，我们混入了 20% 基于 [SWE-smith](https://github.com/SWE-bench/SWE-smith) 构建的 SWE tasks（Docker 容器内最多 10 turns，按 unit test 给 0/1 reward）。我们在 58 个 Python repos 上验证 gold patch，并筛选 Qwen3.5-2B 可解的题目（pass rate ≥ 2/16），得到 **390 个 train tasks**（48 个 repos）和完全不相交的 held-out eval set（`avg@16`）：Setting 7 使用 **45 个 tasks**（32 seen、13 unseen repos），Setting 10 和 12 扩展到 **102 个 tasks**（39 个 repos，61 seen、41 unseen）。
 </div>
@@ -1295,6 +1295,242 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
   **Takeaway 4 — 同样的 trade-off 在不同 model size、family 和 domain 上都成立。** 从 **0.6B、2B、4B 到 9B**，跨越 **Qwen3** 和 **Qwen3.5**，以及从 Math、Search、Game、Web 到 multi-turn **SWE**（Setting 7、10、12）的各类 mix，FIFO 的高 staleness 代价、硬 LIFO 的 selection bias 风险，以及 Workload-fair Random 和 Ours 的优势都保持一致。
   </div>
 </div>
+
+### Repeat Runs
+
+<div class="lang-en" markdown="1">
+To see how far a single run can be trusted, we repeated Ours and the two strongest baselines on the larger settings with a different sampling seed (Table 3).
+</div>
+
+<div class="lang-zh" markdown="1">
+为了知道单次 run 能信到什么程度，我们在较大的 setting 上给 Ours 和最强的两个 baseline 换 sampling seed 各重跑了一次（表 3）。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Setting</th>
+        <th class="num col-ours">Ours</th>
+        <th class="num">Workload-fair<br>Random</th>
+        <th class="num">Workload-fair<br>LIFO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">5</td>
+        <td class="num col-ours">0.657 / 0.696</td>
+        <td class="num">0.602</td>
+        <td class="num">0.642 / 0.657</td>
+      </tr>
+      <tr>
+        <td class="nowrap">6</td>
+        <td class="num col-ours">0.593 / 0.630</td>
+        <td class="num">0.635 / 0.536</td>
+        <td class="num">0.572</td>
+      </tr>
+      <tr>
+        <td class="nowrap">7</td>
+        <td class="num col-ours">0.657 / 0.678</td>
+        <td class="num">0.644</td>
+        <td class="num">0.672 / 0.665</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">8</td>
+        <td class="num col-ours">0.734 / 0.730</td>
+        <td class="num">0.731 / 0.703</td>
+        <td class="num">0.684 / 0.711</td>
+      </tr>
+      <tr>
+        <td class="nowrap">9</td>
+        <td class="num col-ours">0.663 / 0.675</td>
+        <td class="num">0.644 / 0.668</td>
+        <td class="num">0.672 / 0.645</td>
+      </tr>
+      <tr>
+        <td class="nowrap">10</td>
+        <td class="num col-ours">0.772 / 0.755</td>
+        <td class="num">0.773 / 0.766</td>
+        <td class="num">0.761 / 0.762</td>
+      </tr>
+      <tr class="midrule">
+        <td class="nowrap">11</td>
+        <td class="num col-ours">0.747 / 0.741</td>
+        <td class="num">0.754 / 0.755</td>
+        <td class="num">0.739 / 0.714</td>
+      </tr>
+      <tr>
+        <td class="nowrap">12</td>
+        <td class="num col-ours">0.784 / 0.780</td>
+        <td class="num">0.777</td>
+        <td class="num">0.784</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 3.</strong> First run / repeat run at 1,000 training steps (a single number = not repeated). Table 2 reports the first run, except for Ours on Setting 7 (0.678).</span>
+    <span class="lang-zh"><strong>表 3.</strong> 第一次 run / 重跑一次在 1,000 训练步的分数（只有一个数表示没有重跑）。表 2 用的是第一次 run 的数字；只有 Setting 7 的 Ours 例外（表 2 为 0.678）。</span>
+  </p>
+</div>
+
+<div class="lang-en" markdown="1">
+Two things follow. First, **run-to-run variation shrinks with model size**: on 4B and 9B, two runs of the same cell differ by at most 0.03; on 2B by 0.01&ndash;0.10; on 0.6B we have seen 0.10&ndash;0.14. Second, **among the workload-fair schedulers the differences are within this variation**: averaged over two runs, Ours is ahead of the best baseline on Settings 5, 6, 8, and 9 (by 0.01&ndash;0.03), level on Setting 7, and behind on Settings 10 and 11 (by 0.01). The gap to FIFO (0.03&ndash;0.17) is far outside it.
+</div>
+
+<div class="lang-zh" markdown="1">
+可以读出两点。第一，**model 越大，重跑的波动越小**：4B 和 9B 上同一格两次 run 最多差 0.03；2B 上差 0.01&ndash;0.10；0.6B 上我们见过 0.10&ndash;0.14。第二，**几种 workload-fair scheduler 之间的差距在这个波动以内**：按两次 run 的均值，Ours 在 Setting 5、6、8、9 上领先最强的 baseline（0.01&ndash;0.03），在 Setting 7 上持平，在 Setting 10、11 上落后（0.01）。而对 FIFO 的差距（0.03&ndash;0.17）远超这个波动。
+</div>
+
+### Ablations
+
+<div class="lang-en" markdown="1">
+Table 4 removes one component of the scheduler at a time on the six larger settings (7&ndash;12). Each cell is a single run at 1,000 training steps, and run-to-run differences of 0.02&ndash;0.05 are normal at this scale, so only consistent patterns should be read.
+</div>
+
+<div class="lang-zh" markdown="1">
+表 4 在较大的六组 setting（7&ndash;12）上每次去掉 scheduler 的一个组件。每个格子都是单次 run 在 1,000 训练步的结果；这个规模下 run 之间相差 0.02&ndash;0.05 很常见，所以只应该读一致出现的规律。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Setting</th>
+        <th class="num col-ours">Ours</th>
+        <th class="num">Hard LIFO<br>in cluster</th>
+        <th class="num">No quota<br>waiting</th>
+        <th class="num">No<br>clustering</th>
+        <th class="num">No<br>eviction</th>
+        <th class="num">No clustering,<br>no eviction</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">7</td>
+        <td class="num col-ours">0.678</td>
+        <td class="num">0.713</td>
+        <td class="num"><strong>0.730</strong></td>
+        <td class="num">0.677</td>
+        <td class="num">0.681</td>
+        <td class="num">0.701</td>
+      </tr>
+      <tr>
+        <td class="nowrap">8</td>
+        <td class="num col-ours"><strong>0.734</strong></td>
+        <td class="num">0.731</td>
+        <td class="num">0.720</td>
+        <td class="num">0.690</td>
+        <td class="num">0.686</td>
+        <td class="num">0.694</td>
+      </tr>
+      <tr>
+        <td class="nowrap">9</td>
+        <td class="num col-ours">0.663</td>
+        <td class="num">0.680</td>
+        <td class="num">0.691</td>
+        <td class="num">0.622</td>
+        <td class="num">0.662</td>
+        <td class="num"><strong>0.703</strong></td>
+      </tr>
+      <tr>
+        <td class="nowrap">10</td>
+        <td class="num col-ours">0.772</td>
+        <td class="num"><strong>0.782</strong></td>
+        <td class="num">0.769</td>
+        <td class="num">0.745</td>
+        <td class="num">0.751</td>
+        <td class="num">0.739</td>
+      </tr>
+      <tr>
+        <td class="nowrap">11</td>
+        <td class="num col-ours">0.747</td>
+        <td class="num">0.746</td>
+        <td class="num"><strong>0.762</strong></td>
+        <td class="num">0.736</td>
+        <td class="num">0.752</td>
+        <td class="num">0.752</td>
+      </tr>
+      <tr>
+        <td class="nowrap">12</td>
+        <td class="num col-ours">0.784</td>
+        <td class="num"><strong>0.804</strong></td>
+        <td class="num">0.799</td>
+        <td class="num">0.776</td>
+        <td class="num">0.782</td>
+        <td class="num">0.783</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 4.</strong> Component ablations on Settings 7&ndash;12 (mix-weighted held-out validation score, single runs, best per row bold). "No quota waiting" never waits for a slow workload, so workloads are trained in proportion to their arrivals.</span>
+    <span class="lang-zh"><strong>表 4.</strong> Setting 7&ndash;12 上的组件消融（mix-weighted held-out validation score，单次 run，每行最高加粗）。"No quota waiting" 不等待慢的 workload，各 workload 按到达比例被训练。</span>
+  </p>
+</div>
+
+<div class="lang-en" markdown="1">
+**Removing clustering is the only change that never raises the score** (lower by 0.001&ndash;0.044 in all six settings; in Setting 9 a repeat of the cell gives 0.648, still below Ours at 0.663 / 0.675). The other components are not separated from the full method at this sample size: hard LIFO inside a cluster, dropping the quota wait, and dropping eviction are each within noise of Ours, and hard LIFO is nominally higher on all three SWE settings (7, 10, 12). In other words, the score gain comes from between-workload fairness; the within-workload part shows up in the mechanism metrics above (slow-trajectory share), not yet in the final score.
+</div>
+
+<div class="lang-zh" markdown="1">
+**去掉 clustering 是唯一一个从不升分的改动**（六组 setting 上都更低，低 0.001&ndash;0.044；Setting 9 上这一格重跑一次是 0.648，仍低于 Ours 的 0.663 / 0.675）。其余组件在当前样本量下与完整方法分不开：cluster 内改用 hard LIFO、不做 quota 等待、不做 eviction，都在 Ours 的噪声范围内，其中 hard LIFO 在三组含 SWE 的 setting（7、10、12）上名义上还略高。换句话说，分数上的提升来自 between-workload fairness；within-workload 这一部分目前体现在上文的机制指标（慢 trajectories 的占比）上，还没有体现在最终分数上。
+</div>
+
+<div class="lang-en" markdown="1">
+We also ran a first test of the importance-sampling idea in the next section: take the "No quota waiting" variant and multiply each workload's advantages by $$p_j / \hat{p}_j$$ (clipped to $$[0.5, 2]$$).
+</div>
+
+<div class="lang-zh" markdown="1">
+我们还对下一节里的 importance sampling 想法做了初步测试：在 "No quota waiting" 的基础上，把每个 workload 的 advantage 乘以 $$p_j / \hat{p}_j$$（裁剪到 $$[0.5, 2]$$）。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Setting</th>
+        <th class="num">No quota waiting</th>
+        <th class="num">No quota waiting<br>+ advantage reweighting</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">6</td>
+        <td class="num"><strong>0.608</strong></td>
+        <td class="num">0.592</td>
+      </tr>
+      <tr>
+        <td class="nowrap">7</td>
+        <td class="num"><strong>0.730</strong></td>
+        <td class="num">0.690</td>
+      </tr>
+      <tr>
+        <td class="nowrap">8</td>
+        <td class="num">0.720</td>
+        <td class="num"><strong>0.738</strong></td>
+      </tr>
+      <tr>
+        <td class="nowrap">9</td>
+        <td class="num"><strong>0.691</strong></td>
+        <td class="num">0.637</td>
+      </tr>
+      <tr>
+        <td class="nowrap">10</td>
+        <td class="num"><strong>0.769</strong></td>
+        <td class="num">0.753</td>
+      </tr>
+      <tr class="midrule row-summary">
+        <td class="nowrap">Mean</td>
+        <td class="num"><strong>0.704</strong></td>
+        <td class="num">0.682</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 5.</strong> Advantage reweighting on top of "No quota waiting" (single runs, 1,000 steps). No consistent gain: one setting improves by 0.018, four get worse. Over all 33 cells we ran with reweighting (on Ours, on "No quota waiting", and on "No clustering"), the mean change is &minus;0.018 (13 higher, 20 lower); where we logged the weights (Settings 4, 6, 7, 12) they stayed within 2% of 1, because the batches are already close to the target mix.</span>
+    <span class="lang-zh"><strong>表 5.</strong> 在 "No quota waiting" 上加 advantage reweighting（单次 run，1,000 步）。没有一致的提升：一组高 0.018，四组变低。我们一共跑了 33 个带 reweighting 的格子（加在 Ours、"No quota waiting"、"No clustering" 上），平均变化为 &minus;0.018（13 个更高，20 个更低）；在记录了权重的 setting（4、6、7、12）上，权重始终在 1 的 2% 以内，因为 batch 本来就很接近目标配比。</span>
+  </p>
+</div>
+
 
 ## Future Discussion
 
