@@ -1471,9 +1471,9 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
     <thead>
       <tr>
         <th class="nowrap" rowspan="2">Scheduler</th>
-        <th class="num" colspan="3">Regret (final score)</th>
-        <th class="num" colspan="2">Learning speed</th>
-        <th class="num" colspan="2">Worst-off workload</th>
+        <th class="num" colspan="3" style="text-align:center;">Regret (final score)</th>
+        <th class="num" colspan="2" style="text-align:center;">Learning speed</th>
+        <th class="num" colspan="2" style="text-align:center;">Worst-off workload</th>
       </tr>
       <tr>
         <th class="num">Mean</th>
