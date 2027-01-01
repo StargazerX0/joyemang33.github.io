@@ -1299,19 +1299,19 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
 ### Beyond the Mean Score
 
 <div class="lang-en" markdown="1">
-The mean in Table 2 puts the three best schedulers within 0.015 of each other, so the final score alone says little about which one to pick. Table 3 reads the same runs in three other ways:
+Table 2 ranks schedulers by their mean final score, and the top three land within 0.015 of each other. That gap is too small to choose a scheduler by, so we look at the same runs from three more angles:
 
-- **Regret.** A scheduler's final score minus the best of the seven schedulers in that setting (0 means it is the best).
-- **Learning speed.** The area under the training-reward curve, relative to the best scheduler in that setting, and the share of the training budget a scheduler needs to reach 90% of the best final training reward.
-- **Worst-off workload.** For every workload, a scheduler's validation score divided by the best scheduler's score on that workload; we keep the lowest ratio (1.00 means best on every workload).
+- **Regret**: how far a scheduler's final score is from the best scheduler in the same setting. Zero means it is the best.
+- **Learning speed**: the area under the training-reward curve, relative to the best scheduler in the setting, and how much of the training budget it takes to reach 90% of the best final reward.
+- **Worst-off workload**: for each workload, the scheduler's score divided by the best scheduler's score on that workload. We report the lowest of these ratios, so 1.00 means the scheduler is the best on every workload.
 </div>
 
 <div class="lang-zh" markdown="1">
-表 2 的均值里，最好的三种 scheduler 相差不到 0.015，只看最终分数很难说该选哪个。表 3 用同一批 run 换三个角度看：
+表 2 按最终分数的均值给 scheduler 排序，前三名相差不到 0.015。这点差距不足以决定该用哪个，所以我们用同一批 run 再看三个角度：
 
-- **Regret。** 一个 scheduler 的最终分数减去该 setting 下七种 scheduler 里最好的那个（0 表示它就是最好的）。
-- **学习速度。** 训练 reward 曲线下的面积（相对该 setting 下最好的 scheduler），以及达到"最好最终训练 reward 的 90%"需要用掉多少训练预算。
-- **最吃亏的 workload。** 对每个 workload，用一个 scheduler 的 validation 分数除以该 workload 上最好 scheduler 的分数，取最低的那个比例（1.00 表示每个 workload 都是最好）。
+- **Regret**：一个 scheduler 的最终分数，离同一 setting 下最好的 scheduler 有多远。0 表示它就是最好的。
+- **学习速度**：训练 reward 曲线下的面积（相对同一 setting 下最好的 scheduler），以及要用掉多少训练预算才能达到最好最终 reward 的 90%。
+- **最吃亏的 workload**：对每个 workload，用该 scheduler 的分数除以这个 workload 上最好 scheduler 的分数，取其中最低的比例。1.00 表示它在每个 workload 上都是最好的。
 </div>
 
 <div class="exp-table-card">
@@ -1326,10 +1326,10 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
       <tr>
         <th class="num">Mean</th>
         <th class="num">Worst<br>setting</th>
-        <th class="num">Within 0.02<br>of the best</th>
-        <th class="num">Area under<br>the curve</th>
+        <th class="num">Settings within<br>0.02 of best</th>
+        <th class="num">Area under curve<br>(vs. best)</th>
         <th class="num">Budget to<br>reach 90%</th>
-        <th class="num">Mean<br>ratio</th>
+        <th class="num">Mean ratio<br>(vs. best)</th>
         <th class="num">Settings with a<br>workload &lt; 0.8</th>
       </tr>
     </thead>
@@ -1407,29 +1407,29 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 3.</strong> Three views of the runs in Table 2 (all 12 settings, single runs, best per column bold). Regret and worst-off workload use the held-out validation score; learning speed uses the training reward of the rollouts sampled by the current policy, mix-weighted. "Budget to reach 90%" is the median over the settings where the scheduler gets there. <sup>&dagger;</sup>These schedulers reach 90% in only 5, 2, 9, and 4 of the 12 settings; the other three reach it in all 12.</span>
-    <span class="lang-zh"><strong>表 3.</strong> 表 2 中各 run 的三个视角（全部 12 组 setting，单次 run，每列最好加粗）。Regret 与最吃亏的 workload 用 held-out validation 分数；学习速度用当前 policy 采样出的 rollouts 的训练 reward，按 mix 比例加权。"Budget to reach 90%" 是在该 scheduler 能达到 90% 的 setting 上取的中位数。<sup>&dagger;</sup>这四种 scheduler 分别只在 12 组中的 5、2、9、4 组达到 90%；其余三种在全部 12 组都达到。</span>
+    <span class="lang-en"><strong>Table 3.</strong> Regret, learning speed, and the worst-off workload across all 12 settings (single runs; best per column in bold). Regret and the worst-off workload are measured on held-out validation scores, learning speed on the mix-weighted training reward. <sup>&dagger;</sup>Median over the settings where the scheduler reaches 90% at all: 5, 2, 9, and 4 of 12 for these four schedulers. The other three reach it in all 12.</span>
+    <span class="lang-zh"><strong>表 3.</strong> 全部 12 组 setting 上的 regret、学习速度与最吃亏的 workload（单次 run；每列最好加粗）。Regret 和最吃亏的 workload 用 held-out validation 分数计算，学习速度用按 mix 比例加权的训练 reward 计算。<sup>&dagger;</sup>只在该 scheduler 能达到 90% 的 setting 上取中位数：这四种 scheduler 分别只有 12 组中的 5、2、9、4 组能达到，其余三种全部 12 组都能达到。</span>
   </p>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 5 — Ours is the safest choice, not just the best on average.**
+  **Takeaway 5 — Beyond the mean, Ours is the most reliable scheduler.**
 
-  - **It never loses badly.** Ours is the best or within 0.02 of the best in 10 of 12 settings, and its worst setting is 0.041 behind. Every other scheduler has a setting where it trails by at least 0.067.
-  - **It learns fastest.** Ours reaches 90% of the best final reward with 62% of the budget, against 78&ndash;82% for Workload-fair LIFO and Random, and it has the largest area under the curve in 10 of 12 settings.
-  - **It protects the worst-off workload.** FIFO leaves some workload below 0.8 of the best in 10 of 12 settings (Countdown in Setting 1: 0.142 against 0.594). Ours does so in 3, and never drops below half of the best.
+  - **Smallest regret.** Ours is the best, or within 0.02 of the best, in 10 of 12 settings. At worst it trails the best by 0.041, while every other scheduler trails by 0.067 or more in at least one setting.
+  - **Fastest learning.** Ours needs 62% of the training budget to reach 90% of the best final reward. Workload-fair LIFO and Random need 78&ndash;82%.
+  - **Best protection for the worst-off workload.** Under FIFO, some workload falls below 0.8 of the best in 10 of 12 settings. In Setting 1, for example, Countdown scores 0.142 where the best scheduler scores 0.594. Under Ours this happens in 3 settings, and no workload ever falls below half of the best.
 
-  Ours still has weak spots: Countdown in Setting 2 (0.397 against 0.587) and Sokoban in Settings 3 and 7. All of these are single runs, and a ratio on a low-scoring workload moves a lot for a small absolute change.
+  Ours is not the best everywhere: Countdown in Setting 2 (0.397 vs. 0.587) and Sokoban in Settings 3 and 7 fall below 0.8 of the best. These are single runs, and ratios on low-scoring workloads are sensitive to small absolute changes.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 5 — Ours 不只是平均最好，也是最稳妥的选择。**
+  **Takeaway 5 — 均值之外，Ours 是最可靠的 scheduler。**
 
-  - **不会大输。** 12 组 setting 里有 10 组 Ours 是最好或与最好相差 0.02 以内，最差的一组也只落后 0.041；其他 scheduler 都至少有一组落后 0.067 以上。
-  - **学得最快。** Ours 用 62% 的预算就达到最好最终 reward 的 90%，Workload-fair LIFO 和 Random 需要 78&ndash;82%；12 组里有 10 组 Ours 的曲线下面积最大。
-  - **保护最吃亏的 workload。** FIFO 在 12 组里有 10 组存在低于最好 0.8 的 workload（Setting 1 的 Countdown：0.142 对 0.594）；Ours 只有 3 组，而且从不低于最好的一半。
+  - **Regret 最小。** 12 组 setting 里，Ours 有 10 组是最好的，或与最好的相差不到 0.02。最差的一组也只落后 0.041，而其他 scheduler 都至少有一组落后 0.067 以上。
+  - **学得最快。** Ours 用 62% 的训练预算就能达到最好最终 reward 的 90%，Workload-fair LIFO 和 Random 需要 78&ndash;82%。
+  - **最能保护吃亏的 workload。** 用 FIFO 时，12 组里有 10 组存在低于最好水平 0.8 的 workload。例如 Setting 1 的 Countdown 只有 0.142，而最好的 scheduler 是 0.594。用 Ours 时只有 3 组出现这种情况，而且没有任何 workload 低于最好水平的一半。
 
-  Ours 也有弱点：Setting 2 的 Countdown（0.397 对 0.587）以及 Setting 3、7 的 Sokoban。以上都是单次 run；分数本身很低的 workload，绝对值稍有变化，比例就会变动很大。
+  Ours 并不是处处最好：Setting 2 的 Countdown（0.397 对 0.587）以及 Setting 3、7 的 Sokoban 都低于最好水平的 0.8。这些都是单次 run 的结果；对于分数本身很低的 workload，绝对分数的小幅变化就会让比例明显变动。
   </div>
 </div>
 
