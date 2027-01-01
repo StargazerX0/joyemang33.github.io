@@ -1447,6 +1447,163 @@ We also ran a first test of the importance-sampling idea in the next section: ta
 </div>
 
 
+### Robustness and Data Efficiency
+
+<div class="lang-en" markdown="1">
+Final scores of the workload-fair schedulers sit close together, so the mean in Table 2 hides where they differ. Two other views of the same runs (first run of every cell, single runs, all 12 settings) separate them. Table 5 measures **regret**: a scheduler's score minus the best of the seven schedulers in that setting. Table 6 reads the **training-reward curve** against the number of groups trained (training reward, not validation).
+</div>
+
+<div class="lang-zh" markdown="1">
+几种 workload-fair scheduler 的最终分数很接近，表 2 的均值看不出它们差在哪。用同一批 run（每个格子的第一次 run，单次 run，全部 12 组 setting）换两个角度看，差别就出来了。表 5 看 **regret**：一个 scheduler 的分数减去该 setting 下七种 scheduler 里最好的那个。表 6 看**训练 reward 曲线**随已训练 group 数的变化（是训练 reward，不是 validation）。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Scheduler</th>
+        <th class="num">Mean regret<br>(end)</th>
+        <th class="num">Worst regret<br>(end)</th>
+        <th class="num">Mean regret<br>(half budget)</th>
+        <th class="num">Within 0.02<br>of the best</th>
+        <th class="num">Below<br>FIFO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">FIFO</td>
+        <td class="num">&minus;0.086</td>
+        <td class="num">&minus;0.169</td>
+        <td class="num">&minus;0.094</td>
+        <td class="num">1 / 12</td>
+        <td class="num">&ndash;</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Windowed FIFO</td>
+        <td class="num">&minus;0.083</td>
+        <td class="num">&minus;0.164</td>
+        <td class="num">&minus;0.087</td>
+        <td class="num">1 / 12</td>
+        <td class="num">8 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Random</td>
+        <td class="num">&minus;0.050</td>
+        <td class="num">&minus;0.141</td>
+        <td class="num">&minus;0.050</td>
+        <td class="num">4 / 12</td>
+        <td class="num">3 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair FIFO</td>
+        <td class="num">&minus;0.084</td>
+        <td class="num">&minus;0.194</td>
+        <td class="num">&minus;0.075</td>
+        <td class="num">1 / 12</td>
+        <td class="num">6 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair Random</td>
+        <td class="num">&minus;0.019</td>
+        <td class="num">&minus;0.076</td>
+        <td class="num">&minus;0.041</td>
+        <td class="num">7 / 12</td>
+        <td class="num">1 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair LIFO</td>
+        <td class="num">&minus;0.023</td>
+        <td class="num">&minus;0.067</td>
+        <td class="num">&minus;0.027</td>
+        <td class="num">8 / 12</td>
+        <td class="num">1 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Ours</td>
+        <td class="num"><strong>&minus;0.010</strong></td>
+        <td class="num"><strong>&minus;0.041</strong></td>
+        <td class="num"><strong>&minus;0.011</strong></td>
+        <td class="num"><strong>10 / 12</strong></td>
+        <td class="num"><strong>0 / 12</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 5.</strong> Regret against the best scheduler of each setting (0 = best; single runs). Ours is the best or within 0.02 of the best in 10 of 12 settings, is never below FIFO, and its worst case is &minus;0.041; every other scheduler has a setting where it trails by 0.07 or more.</span>
+    <span class="lang-zh"><strong>表 5.</strong> 相对每组 setting 最好 scheduler 的 regret（0 表示最好；单次 run）。Ours 在 12 组里有 10 组是最好或与最好相差 0.02 以内，没有一组低于 FIFO，最差也只落后 0.041；其他 scheduler 都至少有一组落后 0.07 以上。</span>
+  </p>
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Scheduler</th>
+        <th class="num">Area under the curve<br>(relative to the best)</th>
+        <th class="num">Settings with<br>the largest area</th>
+        <th class="num">Settings reaching 90%<br>of the best final reward</th>
+        <th class="num">Share of the budget<br>needed for 90% (median)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">FIFO</td>
+        <td class="num">0.839</td>
+        <td class="num">0 / 12</td>
+        <td class="num">5 / 12</td>
+        <td class="num">0.94</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Windowed FIFO</td>
+        <td class="num">0.844</td>
+        <td class="num">0 / 12</td>
+        <td class="num">2 / 12</td>
+        <td class="num">0.89</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Random</td>
+        <td class="num">0.908</td>
+        <td class="num">0 / 12</td>
+        <td class="num">9 / 12</td>
+        <td class="num">0.82</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair FIFO</td>
+        <td class="num">0.860</td>
+        <td class="num">0 / 12</td>
+        <td class="num">4 / 12</td>
+        <td class="num">1.00</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair Random</td>
+        <td class="num">0.945</td>
+        <td class="num">1 / 12</td>
+        <td class="num">12 / 12</td>
+        <td class="num">0.82</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair LIFO</td>
+        <td class="num">0.962</td>
+        <td class="num">1 / 12</td>
+        <td class="num">12 / 12</td>
+        <td class="num">0.78</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Ours</td>
+        <td class="num"><strong>0.995</strong></td>
+        <td class="num"><strong>10 / 12</strong></td>
+        <td class="num"><strong>12 / 12</strong></td>
+        <td class="num"><strong>0.62</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 6.</strong> Learning speed from the training-reward curve (reward of the rollouts sampled by the current policy, workloads weighted by the mix proportions; single runs). Ours has the largest area in 10 of 12 settings and reaches 90% of the best final reward with 62% of the budget, against 78&ndash;82% for W-fair LIFO and W-fair Random.</span>
+    <span class="lang-zh"><strong>表 6.</strong> 从训练 reward 曲线看学习速度（当前 policy 采样出的 rollouts 的 reward，各 workload 按 mix 比例加权；单次 run）。Ours 在 12 组里有 10 组曲线下面积最大，用 62% 的预算就达到最好最终 reward 的 90%，W-fair LIFO 和 W-fair Random 需要 78&ndash;82%。</span>
+  </p>
+</div>
+
+
 ## Future Discussion
 
 <div class="lang-en" markdown="1">
