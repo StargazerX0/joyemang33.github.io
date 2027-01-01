@@ -1296,162 +1296,10 @@ Setting 5 和 6 上的 trade-off 很清晰。**FIFO** 保持了完全公平（1.
   </div>
 </div>
 
-### Ablations
-
-<div class="lang-en" markdown="1">
-Table 3 removes one component of the scheduler at a time on the six larger settings (7&ndash;12). Each cell is a single run at 1,000 training steps, and run-to-run differences of 0.02&ndash;0.05 are normal at this scale, so only consistent patterns should be read.
-</div>
-
-<div class="lang-zh" markdown="1">
-表 3 在较大的六组 setting（7&ndash;12）上每次去掉 scheduler 的一个组件。每个格子都是单次 run 在 1,000 训练步的结果；这个规模下 run 之间相差 0.02&ndash;0.05 很常见，所以只应该读一致出现的规律。
-</div>
-
-<div class="exp-table-card">
-  <table class="exp-table">
-    <thead>
-      <tr>
-        <th class="nowrap">Setting</th>
-        <th class="num col-ours">Ours</th>
-        <th class="num">Hard LIFO<br>in cluster</th>
-        <th class="num">No quota<br>waiting</th>
-        <th class="num">No<br>clustering</th>
-        <th class="num">No<br>eviction</th>
-        <th class="num">No clustering,<br>no eviction</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="nowrap">7</td>
-        <td class="num col-ours">0.678</td>
-        <td class="num">0.713</td>
-        <td class="num"><strong>0.730</strong></td>
-        <td class="num">0.677</td>
-        <td class="num">0.681</td>
-        <td class="num">0.701</td>
-      </tr>
-      <tr>
-        <td class="nowrap">8</td>
-        <td class="num col-ours"><strong>0.734</strong></td>
-        <td class="num">0.731</td>
-        <td class="num">0.720</td>
-        <td class="num">0.690</td>
-        <td class="num">0.686</td>
-        <td class="num">0.694</td>
-      </tr>
-      <tr>
-        <td class="nowrap">9</td>
-        <td class="num col-ours">0.663</td>
-        <td class="num">0.680</td>
-        <td class="num">0.691</td>
-        <td class="num">0.622</td>
-        <td class="num">0.662</td>
-        <td class="num"><strong>0.703</strong></td>
-      </tr>
-      <tr>
-        <td class="nowrap">10</td>
-        <td class="num col-ours">0.772</td>
-        <td class="num"><strong>0.782</strong></td>
-        <td class="num">0.769</td>
-        <td class="num">0.745</td>
-        <td class="num">0.751</td>
-        <td class="num">0.739</td>
-      </tr>
-      <tr>
-        <td class="nowrap">11</td>
-        <td class="num col-ours">0.747</td>
-        <td class="num">0.746</td>
-        <td class="num"><strong>0.762</strong></td>
-        <td class="num">0.736</td>
-        <td class="num">0.752</td>
-        <td class="num">0.752</td>
-      </tr>
-      <tr>
-        <td class="nowrap">12</td>
-        <td class="num col-ours">0.784</td>
-        <td class="num"><strong>0.804</strong></td>
-        <td class="num">0.799</td>
-        <td class="num">0.776</td>
-        <td class="num">0.782</td>
-        <td class="num">0.783</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 3.</strong> Component ablations on Settings 7&ndash;12 (mix-weighted held-out validation score, single runs, best per row bold). "No quota waiting" never waits for a slow workload, so workloads are trained in proportion to their arrivals.</span>
-    <span class="lang-zh"><strong>表 3.</strong> Setting 7&ndash;12 上的组件消融（mix-weighted held-out validation score，单次 run，每行最高加粗）。"No quota waiting" 不等待慢的 workload，各 workload 按到达比例被训练。</span>
-  </p>
-</div>
-
-<div class="takeaway-box">
-  <div class="lang-en" markdown="1">
-  **Takeaway 5 — Clustering is the component that matters; the other knobs are second-order.** Removing clustering is the only change that never raises the score: it is lower in all six settings, by 0.001&ndash;0.044. Hard LIFO inside a cluster, no quota waiting, and no eviction all stay within run-to-run noise of Ours (hard LIFO is nominally higher on the three SWE settings). The gain in final score therefore comes from between-workload fairness plus clustering; the soft-LIFO part shows up in the slow-trajectory share above, not yet in the final score.
-  </div>
-  <div class="lang-zh" markdown="1">
-  **Takeaway 5 — 真正起作用的是 clustering，其余几个开关是次要的。** 去掉 clustering 是唯一一个从不升分的改动：六组 setting 全部更低，低 0.001&ndash;0.044。Cluster 内改用 hard LIFO、不做 quota 等待、不做 eviction，都落在 Ours 的 run 间噪声范围内（hard LIFO 在三组 SWE setting 上名义上还略高）。所以最终分数的提升来自 between-workload fairness 加 clustering；soft LIFO 的作用体现在上文慢 trajectories 的占比上，还没有体现在最终分数上。
-  </div>
-</div>
-
-<div class="lang-en" markdown="1">
-We also ran a first test of the importance-sampling idea in the next section: take the "No quota waiting" variant and multiply each workload's advantages by $$p_j / \hat{p}_j$$ (clipped to $$[0.5, 2]$$).
-</div>
-
-<div class="lang-zh" markdown="1">
-我们还对下一节里的 importance sampling 想法做了初步测试：在 "No quota waiting" 的基础上，把每个 workload 的 advantage 乘以 $$p_j / \hat{p}_j$$（裁剪到 $$[0.5, 2]$$）。
-</div>
-
-<div class="exp-table-card">
-  <table class="exp-table">
-    <thead>
-      <tr>
-        <th class="nowrap">Setting</th>
-        <th class="num">No quota waiting</th>
-        <th class="num">No quota waiting<br>+ advantage reweighting</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td class="nowrap">6</td>
-        <td class="num"><strong>0.608</strong></td>
-        <td class="num">0.592</td>
-      </tr>
-      <tr>
-        <td class="nowrap">7</td>
-        <td class="num"><strong>0.730</strong></td>
-        <td class="num">0.690</td>
-      </tr>
-      <tr>
-        <td class="nowrap">8</td>
-        <td class="num">0.720</td>
-        <td class="num"><strong>0.738</strong></td>
-      </tr>
-      <tr>
-        <td class="nowrap">9</td>
-        <td class="num"><strong>0.691</strong></td>
-        <td class="num">0.637</td>
-      </tr>
-      <tr>
-        <td class="nowrap">10</td>
-        <td class="num"><strong>0.769</strong></td>
-        <td class="num">0.753</td>
-      </tr>
-      <tr class="midrule row-summary">
-        <td class="nowrap">Mean</td>
-        <td class="num"><strong>0.704</strong></td>
-        <td class="num">0.682</td>
-      </tr>
-    </tbody>
-  </table>
-  <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 4.</strong> Advantage reweighting on top of "No quota waiting" (single runs, 1,000 steps). There is no consistent gain: one setting improves by 0.018 and four get worse. The weights stay within 2% of 1 where we logged them (Settings 4, 6, 7, 12), because the batches are already close to the target mix, so there is little left to correct.</span>
-    <span class="lang-zh"><strong>表 4.</strong> 在 "No quota waiting" 上加 advantage reweighting（单次 run，1,000 步）。没有一致的提升：一组高 0.018，四组变低。在记录了权重的 setting（4、6、7、12）上，权重始终在 1 的 2% 以内：batch 本来就很接近目标配比，可修正的空间很小。</span>
-  </p>
-</div>
-
-
 ### Beyond the Mean Score
 
 <div class="lang-en" markdown="1">
-The mean in Table 2 puts the three best schedulers within 0.015 of each other, so the final score alone says little about which one to pick. Table 5 reads the same runs in three other ways:
+The mean in Table 2 puts the three best schedulers within 0.015 of each other, so the final score alone says little about which one to pick. Table 3 reads the same runs in three other ways:
 
 - **Regret.** A scheduler's final score minus the best of the seven schedulers in that setting (0 means it is the best).
 - **Learning speed.** The area under the training-reward curve, relative to the best scheduler in that setting, and the share of the training budget a scheduler needs to reach 90% of the best final training reward.
@@ -1459,7 +1307,7 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
 </div>
 
 <div class="lang-zh" markdown="1">
-表 2 的均值里，最好的三种 scheduler 相差不到 0.015，只看最终分数很难说该选哪个。表 5 用同一批 run 换三个角度看：
+表 2 的均值里，最好的三种 scheduler 相差不到 0.015，只看最终分数很难说该选哪个。表 3 用同一批 run 换三个角度看：
 
 - **Regret。** 一个 scheduler 的最终分数减去该 setting 下七种 scheduler 里最好的那个（0 表示它就是最好的）。
 - **学习速度。** 训练 reward 曲线下的面积（相对该 setting 下最好的 scheduler），以及达到"最好最终训练 reward 的 90%"需要用掉多少训练预算。
@@ -1559,14 +1407,14 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 5.</strong> Three views of the runs in Table 2 (all 12 settings, single runs, best per column bold). Regret and worst-off workload use the held-out validation score; learning speed uses the training reward of the rollouts sampled by the current policy, mix-weighted. "Budget to reach 90%" is the median over the settings where the scheduler gets there. <sup>&dagger;</sup>These schedulers reach 90% in only 5, 2, 9, and 4 of the 12 settings; the other three reach it in all 12.</span>
-    <span class="lang-zh"><strong>表 5.</strong> 表 2 中各 run 的三个视角（全部 12 组 setting，单次 run，每列最好加粗）。Regret 与最吃亏的 workload 用 held-out validation 分数；学习速度用当前 policy 采样出的 rollouts 的训练 reward，按 mix 比例加权。"Budget to reach 90%" 是在该 scheduler 能达到 90% 的 setting 上取的中位数。<sup>&dagger;</sup>这四种 scheduler 分别只在 12 组中的 5、2、9、4 组达到 90%；其余三种在全部 12 组都达到。</span>
+    <span class="lang-en"><strong>Table 3.</strong> Three views of the runs in Table 2 (all 12 settings, single runs, best per column bold). Regret and worst-off workload use the held-out validation score; learning speed uses the training reward of the rollouts sampled by the current policy, mix-weighted. "Budget to reach 90%" is the median over the settings where the scheduler gets there. <sup>&dagger;</sup>These schedulers reach 90% in only 5, 2, 9, and 4 of the 12 settings; the other three reach it in all 12.</span>
+    <span class="lang-zh"><strong>表 3.</strong> 表 2 中各 run 的三个视角（全部 12 组 setting，单次 run，每列最好加粗）。Regret 与最吃亏的 workload 用 held-out validation 分数；学习速度用当前 policy 采样出的 rollouts 的训练 reward，按 mix 比例加权。"Budget to reach 90%" 是在该 scheduler 能达到 90% 的 setting 上取的中位数。<sup>&dagger;</sup>这四种 scheduler 分别只在 12 组中的 5、2、9、4 组达到 90%；其余三种在全部 12 组都达到。</span>
   </p>
 </div>
 
 <div class="takeaway-box">
   <div class="lang-en" markdown="1">
-  **Takeaway 6 — Ours is the safest choice, not just the best on average.**
+  **Takeaway 5 — Ours is the safest choice, not just the best on average.**
 
   - **It never loses badly.** Ours is the best or within 0.02 of the best in 10 of 12 settings, and its worst setting is 0.041 behind. Every other scheduler has a setting where it trails by at least 0.067.
   - **It learns fastest.** Ours reaches 90% of the best final reward with 62% of the budget, against 78&ndash;82% for Workload-fair LIFO and Random, and it has the largest area under the curve in 10 of 12 settings.
@@ -1575,7 +1423,7 @@ The mean in Table 2 puts the three best schedulers within 0.015 of each other, s
   Ours still has weak spots: Countdown in Setting 2 (0.397 against 0.587) and Sokoban in Settings 3 and 7. All of these are single runs, and a ratio on a low-scoring workload moves a lot for a small absolute change.
   </div>
   <div class="lang-zh" markdown="1">
-  **Takeaway 6 — Ours 不只是平均最好，也是最稳妥的选择。**
+  **Takeaway 5 — Ours 不只是平均最好，也是最稳妥的选择。**
 
   - **不会大输。** 12 组 setting 里有 10 组 Ours 是最好或与最好相差 0.02 以内，最差的一组也只落后 0.041；其他 scheduler 都至少有一组落后 0.067 以上。
   - **学得最快。** Ours 用 62% 的预算就达到最好最终 reward 的 90%，Workload-fair LIFO 和 Random 需要 78&ndash;82%；12 组里有 10 组 Ours 的曲线下面积最大。
