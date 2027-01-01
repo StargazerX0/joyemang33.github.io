@@ -1450,11 +1450,11 @@ We also ran a first test of the importance-sampling idea in the next section: ta
 ### Robustness and Data Efficiency
 
 <div class="lang-en" markdown="1">
-Final scores of the workload-fair schedulers sit close together, so the mean in Table 2 hides where they differ. Two other views of the same runs (first run of every cell, single runs, all 12 settings) separate them. Table 5 measures **regret**: a scheduler's score minus the best of the seven schedulers in that setting. Table 6 reads the **training-reward curve** against the number of groups trained (training reward, not validation).
+Final scores of the workload-fair schedulers sit close together, so the mean in Table 2 hides where they differ. Two other views of the same runs (first run of every cell, single runs, all 12 settings) separate them. Table 5 measures **regret**: a scheduler's score minus the best of the seven schedulers in that setting. Table 6 reads the **training-reward curve** against the number of groups trained (training reward, not validation). Table 7 looks at the worst-off workload.
 </div>
 
 <div class="lang-zh" markdown="1">
-几种 workload-fair scheduler 的最终分数很接近，表 2 的均值看不出它们差在哪。用同一批 run（每个格子的第一次 run，单次 run，全部 12 组 setting）换两个角度看，差别就出来了。表 5 看 **regret**：一个 scheduler 的分数减去该 setting 下七种 scheduler 里最好的那个。表 6 看**训练 reward 曲线**随已训练 group 数的变化（是训练 reward，不是 validation）。
+几种 workload-fair scheduler 的最终分数很接近，表 2 的均值看不出它们差在哪。用同一批 run（每个格子的第一次 run，单次 run，全部 12 组 setting）换两个角度看，差别就出来了。表 5 看 **regret**：一个 scheduler 的分数减去该 setting 下七种 scheduler 里最好的那个。表 6 看**训练 reward 曲线**随已训练 group 数的变化（是训练 reward，不是 validation）。表 7 看最吃亏的 workload。
 </div>
 
 <div class="exp-table-card">
@@ -1540,6 +1540,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <th class="nowrap">Scheduler</th>
         <th class="num">Area under the curve<br>(relative to the best)</th>
+        <th class="num">Lowest relative area<br>(its setting)</th>
         <th class="num">Settings with<br>the largest area</th>
         <th class="num">Settings reaching 90%<br>of the best final reward</th>
         <th class="num">Share of the budget<br>needed for 90% (median)</th>
@@ -1549,6 +1550,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">FIFO</td>
         <td class="num">0.839</td>
+        <td class="num">0.66 (1)</td>
         <td class="num">0 / 12</td>
         <td class="num">5 / 12</td>
         <td class="num">0.94</td>
@@ -1556,6 +1558,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">Windowed FIFO</td>
         <td class="num">0.844</td>
+        <td class="num">0.71 (5)</td>
         <td class="num">0 / 12</td>
         <td class="num">2 / 12</td>
         <td class="num">0.89</td>
@@ -1563,6 +1566,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">Random</td>
         <td class="num">0.908</td>
+        <td class="num">0.82 (7)</td>
         <td class="num">0 / 12</td>
         <td class="num">9 / 12</td>
         <td class="num">0.82</td>
@@ -1570,6 +1574,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">W-fair FIFO</td>
         <td class="num">0.860</td>
+        <td class="num">0.74 (6)</td>
         <td class="num">0 / 12</td>
         <td class="num">4 / 12</td>
         <td class="num">1.00</td>
@@ -1577,6 +1582,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">W-fair Random</td>
         <td class="num">0.945</td>
+        <td class="num">0.87 (7)</td>
         <td class="num">1 / 12</td>
         <td class="num">12 / 12</td>
         <td class="num">0.82</td>
@@ -1584,6 +1590,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">W-fair LIFO</td>
         <td class="num">0.962</td>
+        <td class="num">0.89 (3)</td>
         <td class="num">1 / 12</td>
         <td class="num">12 / 12</td>
         <td class="num">0.78</td>
@@ -1591,6 +1598,7 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
       <tr>
         <td class="nowrap">Ours</td>
         <td class="num"><strong>0.995</strong></td>
+        <td class="num"><strong>0.95 (2)</strong></td>
         <td class="num"><strong>10 / 12</strong></td>
         <td class="num"><strong>12 / 12</strong></td>
         <td class="num"><strong>0.62</strong></td>
@@ -1598,8 +1606,101 @@ Final scores of the workload-fair schedulers sit close together, so the mean in 
     </tbody>
   </table>
   <p class="exp-table-caption">
-    <span class="lang-en"><strong>Table 6.</strong> Learning speed from the training-reward curve (reward of the rollouts sampled by the current policy, workloads weighted by the mix proportions; single runs). Ours has the largest area in 10 of 12 settings and reaches 90% of the best final reward with 62% of the budget, against 78&ndash;82% for W-fair LIFO and W-fair Random.</span>
-    <span class="lang-zh"><strong>表 6.</strong> 从训练 reward 曲线看学习速度（当前 policy 采样出的 rollouts 的 reward，各 workload 按 mix 比例加权；单次 run）。Ours 在 12 组里有 10 组曲线下面积最大，用 62% 的预算就达到最好最终 reward 的 90%，W-fair LIFO 和 W-fair Random 需要 78&ndash;82%。</span>
+    <span class="lang-en"><strong>Table 6.</strong> Learning speed from the training-reward curve (reward of the rollouts sampled by the current policy, workloads weighted by the mix proportions; single runs). Ours has the largest area in 10 of 12 settings, never falls below 0.95 of the best (FIFO drops to 0.66), and reaches 90% of the best final reward with 62% of the budget, against 78&ndash;82% for W-fair LIFO and W-fair Random.</span>
+    <span class="lang-zh"><strong>表 6.</strong> 从训练 reward 曲线看学习速度（当前 policy 采样出的 rollouts 的 reward，各 workload 按 mix 比例加权；单次 run）。Ours 在 12 组里有 10 组曲线下面积最大，最差的一组也有最好 scheduler 的 0.95（FIFO 最低到 0.66），用 62% 的预算就达到最好最终 reward 的 90%，W-fair LIFO 和 W-fair Random 需要 78&ndash;82%。</span>
+  </p>
+</div>
+
+<div class="lang-en" markdown="1">
+Table 7 looks at the **worst-off workload**, which is what fairness is about. For every workload we divide a scheduler's validation score by the best score any of the seven schedulers reaches on that workload in that setting; the worst-off workload is the one with the lowest ratio (1.00 means best on every workload).
+</div>
+
+<div class="lang-zh" markdown="1">
+表 7 看**最吃亏的 workload**，这才是 fairness 真正关心的。对每个 workload，用一个 scheduler 的 validation 分数除以该 setting 下七种 scheduler 在这个 workload 上的最好分数；比例最低的那个就是最吃亏的 workload（1.00 表示每个 workload 都是最好）。
+</div>
+
+<div class="exp-table-card">
+  <table class="exp-table">
+    <thead>
+      <tr>
+        <th class="nowrap">Scheduler</th>
+        <th class="num">Worst-workload ratio<br>(mean, end)</th>
+        <th class="num">Settings with a workload<br>below 0.8 of the best</th>
+        <th class="num">Below 0.5<br>of the best</th>
+        <th class="num">Single worst case<br>(workload, setting)</th>
+        <th class="num">Worst-workload ratio<br>(mean, half budget)</th>
+        <th class="num">Below 0.5<br>(half budget)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="nowrap">FIFO</td>
+        <td class="num">0.67</td>
+        <td class="num">10 / 12</td>
+        <td class="num">2 / 12</td>
+        <td class="num">0.24 (Countdown, 1)</td>
+        <td class="num">0.58</td>
+        <td class="num">5 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Windowed FIFO</td>
+        <td class="num">0.65</td>
+        <td class="num">11 / 12</td>
+        <td class="num">2 / 12</td>
+        <td class="num">0.44 (Sokoban, 4)</td>
+        <td class="num">0.56</td>
+        <td class="num">4 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Random</td>
+        <td class="num">0.75</td>
+        <td class="num">6 / 12</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.48 (Sokoban, 6)</td>
+        <td class="num">0.72</td>
+        <td class="num">2 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair FIFO</td>
+        <td class="num">0.69</td>
+        <td class="num">8 / 12</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.41 (Sokoban, 4)</td>
+        <td class="num">0.66</td>
+        <td class="num">2 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair Random</td>
+        <td class="num">0.84</td>
+        <td class="num">4 / 12</td>
+        <td class="num">0 / 12</td>
+        <td class="num">0.67 (Countdown, 3)</td>
+        <td class="num">0.76</td>
+        <td class="num">1 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">W-fair LIFO</td>
+        <td class="num">0.79</td>
+        <td class="num">4 / 12</td>
+        <td class="num">1 / 12</td>
+        <td class="num">0.28 (Search-QA, 2)</td>
+        <td class="num">0.74</td>
+        <td class="num">2 / 12</td>
+      </tr>
+      <tr>
+        <td class="nowrap">Ours</td>
+        <td class="num"><strong>0.87</strong></td>
+        <td class="num"><strong>3 / 12</strong></td>
+        <td class="num"><strong>0 / 12</strong></td>
+        <td class="num"><strong>0.68 (Countdown, 2)</strong></td>
+        <td class="num"><strong>0.81</strong></td>
+        <td class="num"><strong>0 / 12</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="exp-table-caption">
+    <span class="lang-en"><strong>Table 7.</strong> The worst-off workload of each scheduler, relative to the best scheduler on that workload (validation avg@16; single runs). FIFO leaves some workload below 0.8 of the best in 10 of 12 settings; in Setting 1 its Countdown score is 0.142 against 0.594. Ours never has a workload below half of the best, at the end or at half budget, but it is not free of weak spots: Countdown in Setting 2 (0.397 against 0.587) and Sokoban in Settings 3 and 7 are below 0.8. Ratios on low-scoring workloads move a lot for a small absolute change.</span>
+    <span class="lang-zh"><strong>表 7.</strong> 每种 scheduler 最吃亏的 workload，相对该 workload 上最好的 scheduler（validation avg@16；单次 run）。FIFO 在 12 组里有 10 组存在低于最好 0.8 的 workload；Setting 1 里它的 Countdown 只有 0.142，最好是 0.594。Ours 无论训练结束还是一半预算时，都没有 workload 低于最好的一半；但它也有弱点：Setting 2 的 Countdown（0.397 对 0.587）以及 Setting 3、7 的 Sokoban 低于 0.8。分数本身很低的 workload，绝对值稍有变化，比例就会变动很大。</span>
   </p>
 </div>
 
